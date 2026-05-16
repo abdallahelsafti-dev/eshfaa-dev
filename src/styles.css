@@ -1,0 +1,133 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Eshfaa typography */
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap");
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-brand-blue: var(--brand-blue);
+  --color-brand-teal: var(--brand-teal);
+  --color-brand-green: var(--brand-green);
+  --color-brand-sand: var(--brand-sand);
+  --font-sans: "Plus Jakarta Sans", "Tajawal", system-ui, sans-serif;
+  --font-arabic: "Tajawal", "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+:root {
+  --radius: 1rem;
+
+  /* Eshfaa brand */
+  --brand-blue: oklch(0.38 0.16 260);     /* #0B3B8C deep medical blue */
+  --brand-teal: oklch(0.66 0.13 215);     /* #1AA0C9 turquoise */
+  --brand-green: oklch(0.78 0.14 160);    /* #5BC98E calm green */
+  --brand-sand: oklch(0.97 0.012 95);     /* warm cream accent */
+
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.22 0.05 260);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.22 0.05 260);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.22 0.05 260);
+
+  --primary: oklch(0.38 0.16 260);
+  --primary-foreground: oklch(0.99 0.005 250);
+  --secondary: oklch(0.78 0.14 160);
+  --secondary-foreground: oklch(0.22 0.05 260);
+  --muted: oklch(0.97 0.012 240);
+  --muted-foreground: oklch(0.45 0.04 250);
+  --accent: oklch(0.66 0.13 215);
+  --accent-foreground: oklch(0.99 0.005 250);
+  --destructive: oklch(0.58 0.22 25);
+  --destructive-foreground: oklch(0.99 0.005 250);
+  --border: oklch(0.92 0.013 240);
+  --input: oklch(0.92 0.013 240);
+  --ring: oklch(0.66 0.13 215);
+
+  --gradient-eshfaa: linear-gradient(135deg, oklch(0.38 0.16 260) 0%, oklch(0.55 0.15 230) 35%, oklch(0.66 0.13 215) 65%, oklch(0.78 0.14 160) 100%);
+  --gradient-soft: linear-gradient(180deg, oklch(0.99 0.01 220) 0%, oklch(0.96 0.025 200) 100%);
+  --shadow-soft: 0 10px 40px -12px oklch(0.38 0.16 260 / 0.18);
+  --shadow-glow: 0 20px 60px -20px oklch(0.66 0.13 215 / 0.45);
+}
+
+.dark {
+  --background: oklch(0.16 0.04 260);
+  --foreground: oklch(0.98 0.005 250);
+  --card: oklch(0.22 0.05 260);
+  --card-foreground: oklch(0.98 0.005 250);
+  --popover: oklch(0.22 0.05 260);
+  --popover-foreground: oklch(0.98 0.005 250);
+  --primary: oklch(0.78 0.14 160);
+  --primary-foreground: oklch(0.16 0.04 260);
+  --secondary: oklch(0.28 0.06 260);
+  --secondary-foreground: oklch(0.98 0.005 250);
+  --muted: oklch(0.26 0.04 260);
+  --muted-foreground: oklch(0.72 0.03 240);
+  --accent: oklch(0.66 0.13 215);
+  --accent-foreground: oklch(0.16 0.04 260);
+  --destructive: oklch(0.65 0.2 25);
+  --destructive-foreground: oklch(0.98 0.005 250);
+  --border: oklch(1 0 0 / 0.12);
+  --input: oklch(1 0 0 / 0.15);
+  --ring: oklch(0.66 0.13 215);
+}
+
+@layer base {
+  * { border-color: var(--color-border); }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-size: 17px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  html[dir="rtl"] body {
+    font-family: var(--font-arabic);
+    letter-spacing: 0;
+  }
+
+  h1, h2, h3, h4 { line-height: 1.25; letter-spacing: -0.01em; }
+}
+
+@utility bg-eshfaa-gradient { background-image: var(--gradient-eshfaa); }
+@utility bg-soft-gradient { background-image: var(--gradient-soft); }
+@utility text-eshfaa-gradient {
+  background-image: var(--gradient-eshfaa);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@utility shadow-eshfaa { box-shadow: var(--shadow-soft); }
+@utility shadow-eshfaa-glow { box-shadow: var(--shadow-glow); }

@@ -1,0 +1,20 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "eshfaa-pilgrim-care",
+	"compatibility_date": "2025-09-24",
+	"compatibility_flags": [
+		"nodejs_compat"
+	],
+	"main": "src/server.ts",
+	"assets": {
+		"directory": "./public"
+	},
+	// D1 database binding
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "eshfaa-db",
+			"database_id": "61f80bce-447b-484f-9fee-d47f29829a88"
+		}
+	]
+}
