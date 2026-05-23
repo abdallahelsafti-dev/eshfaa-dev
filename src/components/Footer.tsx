@@ -1,7 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useT } from "@/i18n";
 import logo from "@/assets/eshfaa.png";
-import nosok from "@/assets/nosok.png";
 
 export default function Footer() {
   const { dict } = useT();
@@ -15,10 +14,6 @@ export default function Footer() {
               <div className="font-bold text-lg text-eshfaa-gradient">{dict.brand.name}</div>
               <div className="text-xs text-muted-foreground">{dict.brand.tagline}</div>
             </div>
-            <div className="w-px h-10 bg-border/60 mx-1" />
-            <a href="https://app.noosok.com/" target="_blank" rel="noreferrer">
-              <img src={nosok} alt="Nosok" className="h-28 w-auto object-contain opacity-90 hover:opacity-100 transition-opacity" />
-            </a>
           </div>
           <p className="text-sm text-muted-foreground max-w-md">{dict.about.body}</p>
         </div>

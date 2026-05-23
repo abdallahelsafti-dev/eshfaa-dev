@@ -25,20 +25,22 @@ export type Topic = {
   long: Partial<Record<Locale, TopicLong>>;
 };
 
-const t = (ar: string, en: string, ur: string, hi: string, id: string, tr: string): LocalizedShort =>
-  ({ ar, en, ur, hi, id, tr });
+const t = (ar: string, en: string, ur: string, hi: string, id: string, tr: string, fr: string, bn: string): LocalizedShort =>
+  ({ ar, en, ur, hi, id, tr, fr, bn });
 
 export const TOPICS: Topic[] = [
   {
     slug: "heat-safety", number: "01", icon: "☀️", accent: "warm",
-    title: t("الوقاية من الإجهاد الحراري","Heat & Heat Exhaustion","گرمی سے بچاؤ","गर्मी से बचाव","Pencegahan Sengatan Panas","Sıcak Çarpmasından Korunma"),
+    title: t("الوقاية من الإجهاد الحراري","Heat & Heat Exhaustion","گرمی سے بچاؤ","गर्मी से बचाव","Pencegahan Sengatan Panas","Sıcak Çarpmasından Korunma","Prévention du Coup de Chaleur","তাপজনিত সুরক্ষা"),
     summary: t(
       "حجٌّ آمن بعيدًا عن ضربة الشمس بخطواتٍ بسيطة.",
       "A safe pilgrimage, far from heatstroke — with a few simple steps.",
       "چند آسان قدموں سے گرمی سے محفوظ حج۔",
       "कुछ सरल कदमों से गर्मी से सुरक्षित हज।",
       "Haji yang aman dari sengatan panas dengan langkah sederhana.",
-      "Birkaç basit adımla sıcak çarpmasından uzak güvenli bir Hac."
+      "Birkaç basit adımla sıcak çarpmasından uzak güvenli bir Hac.",
+      "Un pèlerinage sûr loin du coup de chaleur — quelques étapes simples.",
+      "কিছু সহজ পদক্ষেপে হিট স্ট্রোক থেকে নিরাপদ হজ।"
     ),
     sources: ["Saudi MoH", "WHO/EMRO", "CDC Yellow Book"],
     long: {
@@ -60,8 +62,8 @@ export const TOPICS: Topic[] = [
   },
   {
     slug: "hydration", number: "02", icon: "💧", accent: "teal",
-    title: t("الترطيب وشرب الماء","Hydration","پانی پینا","जल संतुलन","Hidrasi","Sıvı Alımı"),
-    summary: t("قطرة ماءٍ قد تحفظ صحّتكم.","A drop of water may save your health.","پانی کی ایک بوند آپ کی صحت بچا سکتی ہے۔","पानी की एक बूँद आपकी सेहत बचा सकती है।","Setetes air dapat menjaga kesehatan Anda.","Bir damla su sağlığınızı koruyabilir."),
+    title: t("الترطيب وشرب الماء","Hydration","پانی پینا","जल संतुलन","Hidrasi","Sıvı Alımı","Hydratation","পানি পান"),
+    summary: t("قطرة ماءٍ قد تحفظ صحّتكم.","A drop of water may save your health.","پانی کی ایک بوند آپ کی صحت بچا سکتی ہے۔","पानी की एक बूँद आपकी सेहत बचा सकती है।","Setetes air dapat menjaga kesehatan Anda.","Bir damla su sağlığınızı koruyabilir.","Une goutte d'eau peut préserver votre santé.","একটি পানির ফোঁটা আপনার স্বাস্থ্য বাঁচাতে পারে।"),
     sources: ["WHO", "MoH KSA", "CDC Yellow Book"],
     long: {
       ar: {
@@ -82,8 +84,8 @@ export const TOPICS: Topic[] = [
   },
   {
     slug: "medication-travel", number: "03", icon: "💊", accent: "blue",
-    title: t("الأدوية وحقيبة السفر","Medications & Travel Kit","دوائیں اور سفری بیگ","दवाइयाँ और यात्रा बैग","Obat & Tas Perjalanan","İlaçlar ve Seyahat Çantası"),
-    summary: t("حقيبة صغيرة تحفظ صحّتكم طوال الرحلة.","A small bag that protects your health for the whole journey.","ایک چھوٹا بیگ جو سفر بھر آپ کی صحت بچائے۔","एक छोटा बैग जो पूरी यात्रा में आपकी सेहत बचाए।","Tas kecil yang menjaga kesehatan sepanjang perjalanan.","Tüm yolculuk boyunca sağlığınızı koruyan küçük bir çanta."),
+    title: t("الأدوية وحقيبة السفر","Medications & Travel Kit","دوائیں اور سفری بیگ","दवाइयाँ और यात्रा बैग","Obat & Tas Perjalanan","İlaçlar ve Seyahat Çantası","Médicaments & Kit de Voyage","ওষুধ ও ভ্রমণ কিট"),
+    summary: t("حقيبة صغيرة تحفظ صحّتكم طوال الرحلة.","A small bag that protects your health for the whole journey.","ایک چھوٹا بیگ جو سفر بھر آپ کی صحت بچائے۔","एक छोटा बैग जो पूरी यात्रा में आपकी सेहत बचाए।","Tas kecil yang menjaga kesehatan sepanjang perjalanan.","Tüm yolculuk boyunca sağlığınızı koruyan küçük bir çanta.","Un petit sac qui protège votre santé tout au long du voyage.","একটি ছোট ব্যাগ যা সফর জুড়ে আপনার স্বাস্থ্য রক্ষা করে।"),
     sources: ["MoH KSA", "CDC", "ISMP Hajj Guidance"],
     long: {
       ar: {
@@ -104,8 +106,8 @@ export const TOPICS: Topic[] = [
   },
   {
     slug: "diabetes", number: "04", icon: "🩸", accent: "blue",
-    title: t("الحاجّ المصاب بالسكري","Pilgrims with Diabetes","ذیابیطس کے ساتھ حج","मधुमेह के साथ हज","Jamaah Diabetes","Diyabetli Hacılar"),
-    summary: t("رحلة مطمئنة للحاجّ المصاب بالسكري.","A reassuring journey for pilgrims with diabetes.","ذیابیطس کے مریض حاجی کے لیے پُرسکون سفر۔","मधुमेह के हाजी के लिए शांत यात्रा।","Perjalanan tenang bagi jamaah diabetes.","Diyabetli hacılar için huzurlu bir yolculuk."),
+    title: t("الحاجّ المصاب بالسكري","Pilgrims with Diabetes","ذیابیطس کے ساتھ حج","मधुमेह के साथ हज","Jamaah Diabetes","Diyabetli Hacılar","Pèlerins Diabétiques","ডায়াবেটিস সহ হজযাত্রী"),
+    summary: t("رحلة مطمئنة للحاجّ المصاب بالسكري.","A reassuring journey for pilgrims with diabetes.","ذیابیطس کے مریض حاجی کے لیے پُرسکون سفر۔","मधुमेह के हाजी के लिए शांत यात्रा।","Perjalanan tenang bagi jamaah diabetes.","Diyabetli hacılar için huzurlu bir yolculuk.","Un voyage rassurant pour les pèlerins diabétiques.","ডায়াবেটিস রোগীদের জন্য নিশ্চিন্ত হজ যাত্রা।"),
     sources: ["MoH KSA", "Saudi Diabetes Society", "ADA"],
     long: {
       ar: {
@@ -126,8 +128,8 @@ export const TOPICS: Topic[] = [
   },
   {
     slug: "heart", number: "05", icon: "❤️", accent: "warm",
-    title: t("الحاجّ صاحب القلب","Heart Patients","دل کے مریض","हृदय रोगी","Pasien Jantung","Kalp Hastaları"),
-    summary: t("قلبٌ مطمئن في رحاب البيت العتيق.","A calm heart in the house of God.","بیت اللہ میں پُرسکون دل۔","अल्लाह के घर में शांत हृदय।","Hati yang tenang di rumah Allah.","Allah'ın evinde sakin bir kalp."),
+    title: t("الحاجّ صاحب القلب","Heart Patients","دل کے مریض","हृदय रोगी","Pasien Jantung","Kalp Hastaları","Maladies Cardiaques","হৃদরোগী হাজী"),
+    summary: t("قلبٌ مطمئن في رحاب البيت العتيق.","A calm heart in the house of God.","بیت اللہ میں پُرسکون دل۔","अल्लाह के घर में शांत हृदय।","Hati yang tenang di rumah Allah.","Allah'ın evinde sakin bir kalp.","Un cœur serein dans la maison de Dieu.","আল্লাহর ঘরে প্রশান্ত হৃদয়।"),
     sources: ["AHA", "ESC", "Saudi Heart Association"],
     long: {
       ar: {
@@ -148,8 +150,8 @@ export const TOPICS: Topic[] = [
   },
   {
     slug: "respiratory", number: "06", icon: "🫁", accent: "teal",
-    title: t("الجهاز التنفّسي","Respiratory Health","تنفّسی صحت","श्वसन स्वास्थ्य","Kesehatan Pernapasan","Solunum Sağlığı"),
-    summary: t("نَفَسٌ مرتاح طوال أيام الحجّ.","Easy breathing throughout the days of Hajj.","حج کے تمام دنوں میں آسان سانس۔","हज के सभी दिनों में आसान साँस।","Napas lega sepanjang hari Haji.","Hac günleri boyunca rahat nefes."),
+    title: t("الجهاز التنفّسي","Respiratory Health","تنفّسی صحت","श्वसन स्वास्थ्य","Kesehatan Pernapasan","Solunum Sağlığı","Santé Respiratoire","শ্বাস-প্রশ্বাসের স্বাস্থ্য"),
+    summary: t("نَفَسٌ مرتاح طوال أيام الحجّ.","Easy breathing throughout the days of Hajj.","حج کے تمام دنوں میں آسان سانس۔","हज के सभी दिनों में आसान साँस।","Napas lega sepanjang hari Haji.","Hac günleri boyunca rahat nefes.","Respirez facilement tout au long du Hajj.","হজের দিনগুলোতে সহজে শ্বাস নিন।"),
     sources: ["WHO", "CDC", "Saudi MoH Hajj Health"],
     long: {
       ar: {
@@ -170,8 +172,8 @@ export const TOPICS: Topic[] = [
   },
   {
     slug: "elderly-care", number: "07", icon: "🧓", accent: "green",
-    title: t("سلامة كبار السنّ","Elderly Pilgrim Safety","بزرگ حاجیوں کی حفاظت","बुजुर्ग हाजियों की सुरक्षा","Keselamatan Lansia","Yaşlı Hacı Güvenliği"),
-    summary: t("رحلةٌ كريمة لأعزّ الحجّاج علينا.","A dignified journey for our dearest pilgrims.","ہمارے سب سے عزیز حاجیوں کے لیے باوقار سفر۔","हमारे सबसे प्यारे हाजियों के लिए सम्मानजनक यात्रा।","Perjalanan yang mulia untuk jamaah tercinta.","En değerli hacılarımız için onurlu bir yolculuk."),
+    title: t("سلامة كبار السنّ","Elderly Pilgrim Safety","بزرگ حاجیوں کی حفاظت","बुजुर्ग हाजियों की सुरक्षा","Keselamatan Lansia","Yaşlı Hacı Güvenliği","Sécurité des Pèlerins Âgés","বয়স্ক হাজী সুরক্ষা"),
+    summary: t("رحلةٌ كريمة لأعزّ الحجّاج علينا.","A dignified journey for our dearest pilgrims.","ہمارے سب سے عزیز حاجیوں کے لیے باوقار سفر۔","हमारे सबसे प्यारे हाजियों के लिए सम्मानजनक यात्रा।","Perjalanan yang mulia untuk jamaah tercinta.","En değerli hacılarımız için onurlu bir yolculuk.","Un voyage digne pour nos pèlerins les plus chers.","আমাদের প্রিয় হাজীদের জন্য মর্যাদাপূর্ণ যাত্রা।"),
     sources: ["Mass Gathering Medicine", "Saudi Geriatrics", "BGS"],
     long: {
       ar: {
@@ -192,8 +194,8 @@ export const TOPICS: Topic[] = [
   },
   {
     slug: "foot-care", number: "08", icon: "🦶", accent: "green",
-    title: t("العناية بالقدمين","Foot Care & Walking","پاؤں کی دیکھ بھال","पैरों की देखभाल","Perawatan Kaki","Ayak Bakımı"),
-    summary: t("قدماكم رفيقتاكم في كلّ خطوة.","Your feet are your companions at every step.","ہر قدم پر آپ کے پاؤں ساتھی ہیں۔","हर कदम पर आपके पैर साथी हैं।","Kaki Anda adalah pendamping di setiap langkah.","Her adımda ayaklarınız yol arkadaşınızdır."),
+    title: t("العناية بالقدمين","Foot Care & Walking","پاؤں کی دیکھ بھال","पैरों की देखभाल","Perawatan Kaki","Ayak Bakımı","Soins des Pieds","পায়ের যত্ন"),
+    summary: t("قدماكم رفيقتاكم في كلّ خطوة.","Your feet are your companions at every step.","ہر قدم پر آپ کے پاؤں ساتھی ہیں۔","हर कदम पर आपके पैर साथी हैं।","Kaki Anda adalah pendamping di setiap langkah.","Her adımda ayaklarınız yol arkadaşınızdır.","Vos pieds sont vos compagnons à chaque pas.","হজের পথে আপনার পা আপনার সঙ্গী।"),
     sources: ["IDF Foot Care", "WHO", "Sports Medicine"],
     long: {
       ar: {
@@ -214,8 +216,8 @@ export const TOPICS: Topic[] = [
   },
   {
     slug: "infection-prevention", number: "09", icon: "🧼", accent: "teal",
-    title: t("النظافة والوقاية من العدوى","Hygiene & Infection Prevention","صفائی اور انفیکشن سے بچاؤ","स्वच्छता और संक्रमण से बचाव","Kebersihan & Pencegahan Infeksi","Hijyen ve Enfeksiyon Önleme"),
-    summary: t("نظافة بسيطة، حماية كبيرة.","Simple hygiene, big protection.","سادہ صفائی، بڑی حفاظت۔","सरल स्वच्छता, बड़ी सुरक्षा।","Kebersihan sederhana, perlindungan besar.","Basit hijyen, büyük koruma."),
+    title: t("النظافة والوقاية من العدوى","Hygiene & Infection Prevention","صفائی اور انفیکشن سے بچاؤ","स्वच्छता और संक्रमण से बचाव","Kebersihan & Pencegahan Infeksi","Hijyen ve Enfeksiyon Önleme","Hygiène & Prévention des Infections","স্বাস্থ্যবিধি ও সংক্রমণ প্রতিরোধ"),
+    summary: t("نظافة بسيطة، حماية كبيرة.","Simple hygiene, big protection.","سادہ صفائی، بڑی حفاظت۔","सरल स्वच्छता, बड़ी सुरक्षा।","Kebersihan sederhana, perlindungan besar.","Basit hijyen, büyük koruma.","Hygiène simple, grande protection.","সহজ স্বাস্থ্যবিধি, বড় সুরক্ষা।"),
     sources: ["WHO IPC", "CDC", "Saudi MoH Vaccination"],
     long: {
       ar: {
@@ -236,8 +238,8 @@ export const TOPICS: Topic[] = [
   },
   {
     slug: "emergency-warning-signs", number: "10", icon: "🚨", accent: "warm",
-    title: t("علامات الخطر","Emergency Warning Signs","ایمرجنسی علامات","आपातकालीन चेतावनी","Tanda Bahaya","Acil Uyarı İşaretleri"),
-    summary: t("متى نطلب المساعدة الطبّيّة فورًا؟","When to seek urgent medical help.","فوری طبّی مدد کب لیں؟","कब तुरंत चिकित्सा सहायता लें?","Kapan harus mencari bantuan medis segera?","Ne zaman acil tıbbi yardım almalı?"),
+    title: t("علامات الخطر","Emergency Warning Signs","ایمرجنسی علامات","आपातकालीन चेतावनी","Tanda Bahaya","Acil Uyarı İşaretleri","Signes d'Alerte d'Urgence","জরুরি সতর্ক সংকেত"),
+    summary: t("متى نطلب المساعدة الطبّيّة فورًا؟","When to seek urgent medical help.","فوری طبّی مدد کب لیں؟","कब तुरंत चिकित्सा सहायता लें?","Kapan harus mencari bantuan medis segera?","Ne zaman acil tıbbi yardım almalı?","Quand consulter d'urgence un médecin?","কখন জরুরি চিকিৎসা সহায়তা নেবেন?"),
     sources: ["Saudi 937", "SRCA", "WHO Mass Gathering Medicine"],
     long: {
       ar: {

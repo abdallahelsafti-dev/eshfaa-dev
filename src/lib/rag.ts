@@ -7,8 +7,8 @@
 
 const COLLECTION  = "eshfaa-knowledge";
 const EMBED_MODEL = "models/gemini-embedding-001";
-const TOP_K       = 4;
-const MIN_SCORE   = 0.50;
+const TOP_K       = 5;
+const MIN_SCORE   = 0.35;
 
 interface QdrantSearchResult {
   result: Array<{
@@ -31,7 +31,7 @@ export async function retrieveContext(
   try {
     // ── 1. Embed the user query ─────────────────────────────────────────────
     const embedRes = await fetch(
-      `https://generativelanguage.googleapis.com/v1/${EMBED_MODEL}:embedContent?key=${googleApiKey}`,
+      `https://generativelanguage.googleapis.com/v1beta/${EMBED_MODEL}:embedContent?key=${googleApiKey}`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -42,10 +42,16 @@ export async function retrieveContext(
       },
     );
 
-    if (!embedRes.ok) return "";
+    if (!embedRes.ok) {
+      console.error("[RAG] Embedding API failed:", embedRes.status, await embedRes.text().catch(() => ""));
+      return "";
+    }
     const embedData = await embedRes.json() as { embedding?: { values: number[] } };
     const queryVector = embedData.embedding?.values;
-    if (!queryVector?.length) return "";
+    if (!queryVector?.length) {
+      console.error("[RAG] No embedding vector returned");
+      return "";
+    }
 
     // ── 2. Search Qdrant ────────────────────────────────────────────────────
     const searchRes = await fetch(
@@ -62,9 +68,13 @@ export async function retrieveContext(
       },
     );
 
-    if (!searchRes.ok) return "";
+    if (!searchRes.ok) {
+      console.error("[RAG] Qdrant search failed:", searchRes.status, await searchRes.text().catch(() => ""));
+      return "";
+    }
     const searchData = await searchRes.json() as QdrantSearchResult;
     const hits = searchData.result ?? [];
+    console.log(`[RAG] Qdrant returned ${hits.length} hits (threshold=${MIN_SCORE})`);
     if (!hits.length) return "";
 
     // ── 3. Format context block ─────────────────────────────────────────────

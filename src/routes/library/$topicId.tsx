@@ -34,7 +34,11 @@ function TopicPage() {
       <header className="rounded-3xl bg-eshfaa-gradient text-white p-8 sm:p-12 mb-8 shadow-eshfaa-glow">
         <div className="flex items-center gap-3 mb-4">
           <span className="text-5xl">{topic.icon}</span>
-          <span className="text-xs font-mono px-2 py-1 rounded-full bg-white/20">10 / {topic.number}</span>
+          <span className="text-xs font-mono px-2 py-1 rounded-full bg-white/20">
+            {(locale === "ar" || locale === "ur")
+              ? `${topic.number.replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[parseInt(d)])} / ${"10".replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[parseInt(d)])}`
+              : `${topic.number} / 10`}
+          </span>
         </div>
         <h1 className="text-3xl sm:text-5xl font-extrabold leading-tight mb-3">{topic.title[locale]}</h1>
         <p className="text-lg text-white/90">{topic.summary[locale]}</p>

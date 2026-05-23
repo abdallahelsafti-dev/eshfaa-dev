@@ -74,6 +74,7 @@ export const userProfile = sqliteTable("user_profile", {
   diabetesType: text("diabetesType"),            // "type1" | "type2" | "insulin"
   medications: text("medications"),              // free text
   allergies: text("allergies"),                  // free text
+  healthInsurance: text("healthInsurance"),      // "none" | "national" | "private" | "travel" | "company"
   createdAt: integer("createdAt", { mode: "timestamp" }).notNull(),
   updatedAt: integer("updatedAt", { mode: "timestamp" }).notNull(),
 });
@@ -99,6 +100,21 @@ export const chatMessage = sqliteTable("chat_messages", {
   createdAt: integer("createdAt", { mode: "timestamp" }).notNull(),
 });
 
+// ── Subscriptions / payments ──────────────────────────────────────────────────
+
+export const subscription = sqliteTable("subscriptions", {
+  id: text("id").primaryKey(),
+  userId: text("userId").notNull().references(() => user.id, { onDelete: "cascade" }),
+  plan: text("plan").notNull(),            // "monthly" | "lifetime"
+  status: text("status").notNull().default("pending"), // "pending" | "paid" | "failed"
+  amountCents: integer("amountCents").notNull(),
+  paymobOrderId: text("paymobOrderId"),
+  paymobTransactionId: text("paymobTransactionId"),
+  expiresAt: integer("expiresAt", { mode: "timestamp" }),
+  createdAt: integer("createdAt", { mode: "timestamp" }).notNull(),
+  updatedAt: integer("updatedAt", { mode: "timestamp" }).notNull(),
+});
+
 // ── User long-term memory ─────────────────────────────────────────────────────
 
 export const userMemory = sqliteTable("user_memory", {
@@ -107,12 +123,20 @@ export const userMemory = sqliteTable("user_memory", {
     .notNull()
     .unique()
     .references(() => user.id, { onDelete: "cascade" }),
+  // ── Legacy text fields ────────────────────────────────────────────────────
   chatSummary: text("chatSummary"),
   languageStyle: text("languageStyle"),
   medicinePreference: text("medicinePreference"),
   dietaryRestrictions: text("dietaryRestrictions"),
   responseLengthPreference: text("responseLengthPreference"), // "brief" | "detailed"
   sensitiveTopics: text("sensitiveTopics"),
+  // ── Tier 3: Structured memory ─────────────────────────────────────────────
+  /** JSON: Array<{fact: string; category: "condition"|"medication"|"allergy"|"family"|"symptom"}> */
+  medicalFacts: text("medicalFacts"),
+  /** JSON: Record<string, number> — topic → times asked (merged across sessions) */
+  concernTracker: text("concernTracker"),
+  /** JSON: {hotel?: string; group?: string; campLocation?: string} */
+  pilgrimageContext: text("pilgrimageContext"),
   totalMessageCount: integer("totalMessageCount").notNull().default(0),
   updatedAt: integer("updatedAt", { mode: "timestamp" }).notNull(),
 });

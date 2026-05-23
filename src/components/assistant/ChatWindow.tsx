@@ -2,36 +2,19 @@
 import { DefaultChatTransport } from "ai";
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import {
-  Send, Stethoscope, Zap, BrainCircuit,
-  Plus, Trash2, MessageSquare, PanelLeftClose, PanelLeftOpen,
-  BookOpen, Globe,
+  Send, Zap, BrainCircuit, History, RotateCw,
+  Plus, Trash2, MessageSquare, PanelLeftClose, Mic, MicOff,
 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { useT } from "@/i18n";
 import { toast } from "sonner";
-
-type ContextSource = "rag" | "tavily" | "none";
+import { showAiError } from "@/lib/ai-error";
+import { SourceBadge, type ContextSource } from "./SourceBadge";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
 type SessionRow = { id: string; title: string; createdAt: number; updatedAt: number };
 type HistoryMsg  = { id: string; role: "user" | "assistant"; content: string; createdAt: number };
-
-// ── MessageBubble ─────────────────────────────────────────────────────────────
-
-function SourceBadge({ source }: { source: ContextSource }) {
-  if (source === "rag") return (
-    <span className="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full bg-accent/10 text-accent border border-accent/20 mt-2">
-      <BookOpen className="size-3" /> من مراجع إشفاء
-    </span>
-  );
-  if (source === "tavily") return (
-    <span className="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-600 border border-blue-400/20 mt-2">
-      <Globe className="size-3" /> بحث الويب
-    </span>
-  );
-  return null;
-}
 
 function MessageBubble({ role, content, brandName, source }: { role: string; content: string; brandName: string; source?: ContextSource }) {
   if (role === "user") {
@@ -54,14 +37,34 @@ function MessageBubble({ role, content, brandName, source }: { role: string; con
   );
 }
 
+// ── Speech Recognition (for mic dictation in ChatArea) ───────────────────────
+
+type SRResult = { results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal: boolean }>; resultIndex: number };
+interface SRInst { lang: string; continuous: boolean; interimResults: boolean; start(): void; stop(): void; abort(): void; onresult: ((e: SRResult) => void) | null; onerror: ((e: { error: string }) => void) | null; onend: (() => void) | null; onstart: (() => void) | null; }
+type SRCtor = new () => SRInst;
+function getSR(): SRCtor | null {
+  if (typeof window === "undefined") return null;
+  const w = window as unknown as { SpeechRecognition?: SRCtor; webkitSpeechRecognition?: SRCtor };
+  return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
+}
+const LANG_MAP: Record<string, string> = { ar: "ar-SA", en: "en-US", ur: "ur-PK", hi: "hi-IN", id: "id-ID", tr: "tr-TR", fr: "fr-FR", bn: "bn-IN" };
+
 // ── ChatArea — per-session component (remounted on session change) ─────────────
 
 function ChatArea({
   sessionId,
   onTitleSet,
+  sidebarOpen,
+  onToggleSidebar,
+  isLoggedIn,
+  onNewChat,
 }: {
   sessionId: string | null;
   onTitleSet: (title: string) => void;
+  sidebarOpen: boolean;
+  onToggleSidebar: () => void;
+  isLoggedIn: boolean;
+  onNewChat: () => void;
 }) {
   const { dict, locale } = useT();
   const [historyMsgs, setHistoryMsgs] = useState<HistoryMsg[]>([]);
@@ -106,7 +109,7 @@ function ChatArea({
   const { messages, sendMessage, status } = useChat({
     id: sessionId ?? "anon",
     transport,
-    onError: (e) => toast.error(e.message || "AI gateway error"),
+    onError: (e) => showAiError(e),
   });
 
   // When streaming finishes, associate the captured source with the last assistant message
@@ -144,12 +147,7 @@ function ChatArea({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [messages.length]);
 
-  // Trigger memory update every 10 messages (fire-and-forget)
-  useEffect(() => {
-    if (messages.length > 0 && messages.length % 10 === 0 && sessionId) {
-      fetch("/api/memory", { method: "POST" }).catch(() => {});
-    }
-  }, [messages.length, sessionId]);
+  // Memory updates now handled server-side in /api/chat onFinish
 
   const isLoading = status === "submitted" || status === "streaming";
 
@@ -162,43 +160,70 @@ function ChatArea({
 
   const isEmpty = historyMsgs.length === 0 && messages.length === 0;
 
+  // ── Mic dictation ────────────────────────────────────────────────────────────
+  const SR = useMemo(getSR, []);
+  const recRef = useRef<SRInst | null>(null);
+  const [listening, setListening] = useState(false);
+  const bcp47 = LANG_MAP[locale] ?? "ar-SA";
+
+  const toggleMic = useCallback(async () => {
+    if (listening) { try { recRef.current?.stop(); } catch { /* noop */ } return; }
+    if (!SR) return;
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream.getTracks().forEach(t => t.stop());
+    } catch { return; }
+    const rec = new SR();
+    rec.lang = bcp47; rec.continuous = false; rec.interimResults = true;
+    rec.onstart = () => setListening(true);
+    rec.onresult = (e) => {
+      let text = "";
+      for (let i = e.resultIndex; i < e.results.length; i++) text += e.results[i][0]?.transcript ?? "";
+      if (text) setInput(text);
+    };
+    rec.onerror = () => setListening(false);
+    rec.onend = () => setListening(false);
+    recRef.current = rec;
+    try { rec.start(); } catch { /* noop */ }
+  }, [SR, bcp47, listening]);
+
+  useEffect(() => () => { try { recRef.current?.abort(); } catch { /* noop */ } }, []);
+
   return (
     <div className="flex flex-col flex-1 min-w-0 min-h-0">
-      {/* Header */}
-      <div className="flex items-center justify-between px-5 py-4 border-b border-border/60 bg-soft-gradient shrink-0">
-        <div className="flex items-center gap-3">
-          <div className="size-10 rounded-full bg-eshfaa-gradient flex items-center justify-center text-white">
-            <Stethoscope className="size-5" />
-          </div>
-          <div>
-            <div className="font-bold text-sm">{dict.assistant.title}</div>
-            <div className="text-xs text-muted-foreground">{dict.assistant.subtitle}</div>
-          </div>
-        </div>
-        <div className="flex items-center gap-0.5 bg-muted/70 rounded-full p-0.5">
-          <button
-            onClick={() => setModelChoice("fast")}
-            title="Fast — auto-routed"
+      {/* Header — matches LiveView layout */}
+      <div className="flex items-center gap-2 px-3 py-2 border-b border-border/60 bg-soft-gradient shrink-0">
+        {/* Model toggle */}
+        <div className="flex items-center gap-0.5 bg-muted/70 rounded-full p-0.5 flex-1">
+          <button onClick={() => setModelChoice("fast")} title="Fast"
             className={`flex items-center gap-1 text-xs px-2.5 py-1 rounded-full transition-colors ${
-              modelChoice === "fast"
-                ? "bg-background shadow text-foreground font-semibold"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            <Zap className="size-3" /> Fast
+              modelChoice === "fast" ? "bg-background shadow text-foreground font-semibold" : "text-muted-foreground hover:text-foreground"
+            }`}>
+            <Zap className="size-3" /> {dict.assistant.modelFast}
           </button>
-          <button
-            onClick={() => setModelChoice("complex")}
-            title="Deep — clinical reasoning"
+          <button onClick={() => setModelChoice("complex")} title="Deep"
             className={`flex items-center gap-1 text-xs px-2.5 py-1 rounded-full transition-colors ${
-              modelChoice === "complex"
-                ? "bg-background shadow text-foreground font-semibold"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            <BrainCircuit className="size-3" /> Deep
+              modelChoice === "complex" ? "bg-background shadow text-foreground font-semibold" : "text-muted-foreground hover:text-foreground"
+            }`}>
+            <BrainCircuit className="size-3" /> {dict.assistant.modelDeep}
           </button>
         </div>
+
+        {/* History / sidebar toggle */}
+        {isLoggedIn && (
+          <button type="button" onClick={onToggleSidebar}
+            className={`p-1.5 rounded-full transition-colors ${sidebarOpen ? "text-primary bg-primary/10" : "text-muted-foreground hover:text-foreground"}`}
+            title={dict.assistant.newConversation}>
+            <History className="size-4" />
+          </button>
+        )}
+
+        {/* New chat */}
+        <button type="button" onClick={onNewChat}
+          className="p-1.5 rounded-full text-muted-foreground hover:text-foreground transition-colors"
+          title={dict.assistant.newConversation}>
+          <RotateCw className="size-4" />
+        </button>
       </div>
 
       {/* Messages */}
@@ -248,6 +273,12 @@ function ChatArea({
           dir={locale === "ar" || locale === "ur" ? "rtl" : "ltr"}
           className="flex-1 resize-none rounded-xl border border-border bg-muted/40 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-accent/40"
         />
+        {SR && (
+          <button type="button" onClick={() => void toggleMic()} title={listening ? "إيقاف" : "تحدث"}
+            className={`shrink-0 size-11 rounded-xl flex items-center justify-center transition-all ${listening ? "bg-red-500 text-white animate-pulse" : "bg-muted/60 text-foreground/60 hover:bg-muted hover:text-foreground"}`}>
+            {listening ? <MicOff className="size-4" /> : <Mic className="size-4" />}
+          </button>
+        )}
         <button type="submit" disabled={isLoading || !input.trim()}
           className="shrink-0 size-11 rounded-xl bg-eshfaa-gradient text-white flex items-center justify-center disabled:opacity-50 hover:scale-105 transition-transform">
           <Send className="size-4" />
@@ -259,11 +290,11 @@ function ChatArea({
 
 // ── ChatWindow — session management + sidebar ─────────────────────────────────
 
-export default function ChatWindow() {
+export default function ChatWindow({ compact = false, defaultSidebarOpen }: { compact?: boolean; defaultSidebarOpen?: boolean }) {
   const [sessions, setSessions] = useState<SessionRow[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(defaultSidebarOpen ?? !compact);
 
   useEffect(() => {
     fetch("/api/chats")
@@ -308,7 +339,7 @@ export default function ChatWindow() {
   }, [activeId]);
 
   return (
-    <div className="flex h-[min(82vh,820px)] rounded-3xl border border-border/60 bg-card shadow-eshfaa overflow-hidden">
+    <div className={`flex overflow-hidden ${compact ? "h-full" : "h-[min(82vh,820px)] rounded-3xl border border-border/60 bg-card shadow-eshfaa"}`}>
 
       {/* Sidebar */}
       {isLoggedIn && (
@@ -366,21 +397,16 @@ export default function ChatWindow() {
         </aside>
       )}
 
-      {/* Sidebar toggle strip (when collapsed) */}
-      {isLoggedIn && !sidebarOpen && (
-        <button
-          onClick={() => setSidebarOpen(true)}
-          className="shrink-0 w-8 border-r border-border/60 bg-muted/20 flex items-center justify-center hover:bg-muted/40 transition-colors"
-          title="Open sidebar">
-          <PanelLeftOpen className="size-4 text-muted-foreground" />
-        </button>
-      )}
 
       {/* Chat area — key forces remount on session switch */}
       <ChatArea
         key={activeId ?? "anon"}
         sessionId={isLoggedIn ? activeId : null}
         onTitleSet={handleTitleSet}
+        sidebarOpen={sidebarOpen}
+        onToggleSidebar={() => setSidebarOpen((v) => !v)}
+        isLoggedIn={isLoggedIn}
+        onNewChat={createSession}
       />
     </div>
   );

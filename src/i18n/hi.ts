@@ -31,6 +31,8 @@ export const hi: UIDict = {
     ],
     disclaimer: "यह सहायक केवल शिक्षा के लिए है। गंभीर लक्षणों पर तुरंत 937 पर कॉल करें।",
     thinking: "एशफ़ा सोच रहा है…",
+    modelFast: "तेज़",
+    modelDeep: "गहरा",
   },
   services: {
     title: "एशफ़ा चिकित्सा सेवाएँ",
@@ -80,6 +82,8 @@ export const hi: UIDict = {
       cane: "छड़ी / वॉकर", wheelchair: "व्हीलचेयर",
       medications: "वर्तमान दवाएं", medicationsPlaceholder: "दवाओं की सूची (नाम और खुराक)…",
       allergies: "एलर्जी", allergiesPlaceholder: "जैसे: पेनिसिलिन, मेवे…",
+      insurance: "स्वास्थ्य बीमा", insuranceNone: "कोई बीमा नहीं", insuranceNational: "राष्ट्रीय स्वास्थ्य",
+      insurancePrivate: "निजी बीमा", insuranceTravel: "यात्रा बीमा", insuranceCompany: "कंपनी बीमा",
     },
   },
   voice: { title: "एआई स्वास्थ्य आवाज़ शिक्षक", subtitle: "एशफ़ा के खाड़ी अरबी वॉइस सहायक से बात करें", start: "वॉइस सत्र शुरू करें", stop: "सत्र समाप्त करें", idle: "शुरू करने के लिए माइक्रोफ़ोन दबाएँ", connecting: "कनेक्ट हो रहा है…", listening: "सहायक सुन रहा है", speaking: "सहायक बोल रहा है", hint: "खाड़ी अरबी या मानक अरबी में बोलें — सहायक शांत चिकित्सक की आवाज़ में उत्तर देगा।", tagArabic: "खाड़ी अरबी", tagLowLatency: "कम विलंबता", tagInterruption: "बाधा-जागरूक", whatsappCta: "व्हाट्सऐप पर एशफ़ा टीम से बात करें", credibility: "यह प्लेटफ़ॉर्म एशफ़ा मेडिकल टीम की देखरेख में डॉ. अब्दुल्ला एलसाफ़्ती एलसईदी — CMO एवं सह-संस्थापक — के नेतृत्व में विकसित किया गया है।", elderlyHint: "अपने डॉक्टर से बात करने जैसे आराम से बोलें। आप कभी भी सहायक को रोक सकते हैं।", testButton: "वॉइस सहायक का परीक्षण", testRunning: "परीक्षण चल रहा है…", testMic: "माइक्रोफ़ोन एक्सेस", testToken: "ElevenLabs कनेक्शन", testReady: "सब कुछ तैयार है", testFailed: "वॉइस उपलब्ध नहीं — नीचे टेक्स्ट चैट का उपयोग करें", fallbackTitle: "टेक्स्ट चैट विकल्प", fallbackHint: "यदि वॉइस काम न करे तो नीचे टेक्स्ट में बात करें।", useTextChat: "टेक्स्ट चैट का उपयोग करें", speakerOn: "आवाज़ चालू", speakerOff: "आवाज़ बंद", unsupported: "आपका ब्राउज़र वॉइस रिकग्निशन सपोर्ट नहीं करता। कृपया टेक्स्ट चैट या मोबाइल पर Chrome का उपयोग करें।", tagBrowserNative: "ब्राउज़र में", tagPrivate: "पूरी तरह निजी", backToChat: "टेक्स्ट चैट पर वापस जाएँ", tryVoice: "वॉइस मोड आज़माएँ", tryVoiceDesc: "अपनी भाषा में बोलें और एशफ़ा से ऑडियो उत्तर पाएं" },

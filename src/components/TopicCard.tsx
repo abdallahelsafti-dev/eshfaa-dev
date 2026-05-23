@@ -30,6 +30,11 @@ const iconMap: Record<TopicSlug, FC<LucideProps>> = {
   "emergency-warning-signs": Siren,
 };
 
+function localizeNum(s: string, locale: string) {
+  if (locale !== "ar" && locale !== "ur") return s;
+  return s.replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[parseInt(d)]);
+}
+
 export default function TopicCard({ topic }: { topic: Topic }) {
   const { locale, dict, dir } = useT();
   const Arrow = dir === "rtl" ? ArrowLeft : ArrowRight;
@@ -47,7 +52,7 @@ export default function TopicCard({ topic }: { topic: Topic }) {
           <Icon className="size-7" strokeWidth={1.75} />
         </div>
         <span className="text-xs font-mono text-primary/60 px-2 py-1 rounded-full bg-background/70">
-          10 / {topic.number}
+          {localizeNum(topic.number, locale)} / {localizeNum("10", locale)}
         </span>
       </div>
       <h3 className="font-bold text-lg leading-snug mb-2 text-foreground">{topic.title[locale]}</h3>

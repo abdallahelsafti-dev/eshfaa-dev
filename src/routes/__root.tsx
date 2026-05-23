@@ -1,10 +1,11 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Outlet, createRootRouteWithContext, useRouter, HeadContent, Scripts } from "@tanstack/react-router";
+import { Outlet, createRootRouteWithContext, useRouter, useLocation, HeadContent, Scripts } from "@tanstack/react-router";
 import { Toaster } from "@/components/ui/sonner";
 import { LanguageProvider } from "@/i18n";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import WhatsAppButton from "@/components/WhatsAppButton";
+import FloatingAssistant from "@/components/FloatingAssistant";
 import appCss from "../styles.css?url";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
@@ -43,6 +44,9 @@ function RootShell({ children }: { children: React.ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const location = useLocation();
+  const hideFloating = ["/assistant", "/voice"].includes(location.pathname);
+
   return (
     <QueryClientProvider client={queryClient}>
       <LanguageProvider>
@@ -51,6 +55,7 @@ function RootComponent() {
           <main className="flex-1"><Outlet /></main>
           <Footer />
           <WhatsAppButton />
+          {!hideFloating && <FloatingAssistant />}
         </div>
         <Toaster richColors />
       </LanguageProvider>

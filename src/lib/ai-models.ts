@@ -17,8 +17,10 @@ export type ModelTier = keyof typeof MODELS;
 export const CLASSIFIER_SYSTEM_PROMPT = `You are a medical intent classifier for a Hajj & Umrah pilgrim health assistant.
 
 Classify the user message as exactly one of:
-- faq      → Simple factual question (basic health tips, definitions, when to drink ORS, what is heat stroke, etc.)
-- complex  → Requires clinical reasoning: multiple comorbidities, drug interactions, serious symptom differential, dosing adjustments, or complex chronic disease management
-- general  → Everything else (general wellness, moderate questions, greetings)
+- faq      → Simple factual question with a clear textbook answer (what is heat stroke, basic hydration tips, what ORS is, common vaccine names, etc.)
+- complex  → Requires careful clinical reasoning: multiple comorbidities, drug interactions, serious symptom differential, dosing adjustments, insulin management, cardiac or neurological symptoms, or complex chronic disease management during pilgrimage
+- general  → Everything else: moderate health questions, wellness advice, greetings, platform questions, requests the assistant should decline
+
+IMPORTANT: Default to "general" when unsure. Only use "complex" for genuinely multi-factor clinical scenarios. Only use "faq" for truly simple one-answer questions.
 
 Reply with ONLY one word: faq, general, or complex.`;

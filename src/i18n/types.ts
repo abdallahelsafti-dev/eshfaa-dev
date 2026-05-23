@@ -1,4 +1,4 @@
-export const LOCALES = ["ar", "en", "ur", "hi", "id", "tr"] as const;
+export const LOCALES = ["ar", "en", "ur", "hi", "id", "tr", "fr", "bn"] as const;
 export type Locale = (typeof LOCALES)[number];
 
 export const LOCALE_META: Record<Locale, { label: string; native: string; dir: "ltr" | "rtl"; flag: string }> = {
@@ -8,6 +8,8 @@ export const LOCALE_META: Record<Locale, { label: string; native: string; dir: "
   hi: { label: "Hindi", native: "हिन्दी", dir: "ltr", flag: "🇮🇳" },
   id: { label: "Bahasa", native: "Bahasa Indonesia", dir: "ltr", flag: "🇮🇩" },
   tr: { label: "Turkish", native: "Türkçe", dir: "ltr", flag: "🇹🇷" },
+  fr: { label: "French", native: "Français", dir: "ltr", flag: "🇫🇷" },
+  bn: { label: "Bengali", native: "বাংলা", dir: "ltr", flag: "🇧🇩" },
 };
 
 export type UIDict = {
@@ -36,6 +38,8 @@ export type UIDict = {
     suggestions: string[];
     disclaimer: string;
     thinking: string;
+    modelFast: string;
+    modelDeep: string;
   };
   voice: {
     title: string;
@@ -95,6 +99,8 @@ export type UIDict = {
       mobility: string; independent: string; cane: string; wheelchair: string;
       medications: string; medicationsPlaceholder: string;
       allergies: string; allergiesPlaceholder: string;
+      insurance: string; insuranceNone: string; insuranceNational: string;
+      insurancePrivate: string; insuranceTravel: string; insuranceCompany: string;
     };
   };
 };

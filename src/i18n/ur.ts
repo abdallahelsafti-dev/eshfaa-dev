@@ -31,6 +31,8 @@ export const ur: UIDict = {
     ],
     disclaimer: "یہ مددگار صرف تعلیم کے لیے ہے۔ شدید علامات پر فوراً 937 پر کال کریں۔",
     thinking: "اِشفاء سوچ رہا ہے…",
+    modelFast: "تیز",
+    modelDeep: "گہرا",
   },
   services: {
     title: "اِشفاء طبّی خدمات",
@@ -80,6 +82,8 @@ export const ur: UIDict = {
       cane: "چھڑی / واکر", wheelchair: "وہیل چیئر",
       medications: "موجودہ ادویات", medicationsPlaceholder: "ادویات کی فہرست (نام اور خوراک)…",
       allergies: "الرجی", allergiesPlaceholder: "جیسے: پینسلین، گری دار میوے…",
+      insurance: "صحت بیمہ", insuranceNone: "کوئی بیمہ نہیں", insuranceNational: "قومی صحت",
+      insurancePrivate: "نجی بیمہ", insuranceTravel: "سفری بیمہ", insuranceCompany: "کمپنی بیمہ",
     },
   },
   voice: { title: "اے آئی صحت کا صوتی معلّم", subtitle: "اِشفاء کے خلیجی عربی صوتی معاون سے بات کریں", start: "صوتی گفتگو شروع کریں", stop: "گفتگو ختم کریں", idle: "شروع کرنے کے لیے مائیکروفون دبائیں", connecting: "کنکشن جاری ہے…", listening: "معاون سن رہا ہے", speaking: "معاون بول رہا ہے", hint: "خلیجی عربی یا فصیح عربی میں بات کریں — معاون پُرسکون طبیب کی طرح جواب دے گا۔", tagArabic: "خلیجی عربی", tagLowLatency: "کم تاخیر", tagInterruption: "رکاوٹ آگاہ", whatsappCta: "اِشفاء ٹیم سے واٹس ایپ پر بات کریں", credibility: "یہ پلیٹ فارم اِشفاء میڈیکل ٹیم کی نگرانی میں ڈاکٹر عبد اللہ الصفتی الصعیدی — سی ایم او اور شریک بانیِ اِشفاء — کی قیادت میں تیار کیا گیا ہے۔", elderlyHint: "اپنے ڈاکٹر سے بات کرنے کی طرح آرام سے بولیں۔ آپ کسی بھی وقت معاون کو روک سکتے ہیں۔", testButton: "صوتی معاون کا ٹیسٹ", testRunning: "ٹیسٹ جاری ہے…", testMic: "مائیکروفون رسائی", testToken: "ElevenLabs کنکشن", testReady: "سب کچھ تیار ہے", testFailed: "صوتی دستیاب نہیں — نیچے ٹیکسٹ چیٹ استعمال کریں", fallbackTitle: "ٹیکسٹ چیٹ متبادل", fallbackHint: "اگر آواز کام نہیں کرتی تو نیچے تحریری چیٹ کریں۔", useTextChat: "ٹیکسٹ چیٹ استعمال کریں", speakerOn: "آواز آن", speakerOff: "آواز آف", unsupported: "آپ کا براؤزر صوتی شناخت کی حمایت نہیں کرتا۔ براہ کرم متن چیٹ یا موبائل پر Chrome استعمال کریں۔", tagBrowserNative: "براؤزر میں چلتا ہے", tagPrivate: "مکمل نجی", backToChat: "متنی چیٹ پر واپس جائیں", tryVoice: "صوتی موڈ آزمائیں", tryVoiceDesc: "اپنی زبان میں بولیں اور اِشفاء سے صوتی جواب پائیں" },

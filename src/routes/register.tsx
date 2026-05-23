@@ -25,6 +25,7 @@ interface HealthProfile {
   mobility: Mobility;
   medications: string;
   allergies: string;
+  healthInsurance: "none" | "national" | "private" | "travel" | "company" | "";
 }
 
 function RegisterPage() {
@@ -43,7 +44,7 @@ function RegisterPage() {
   const [profile, setProfile] = useState<HealthProfile>({
     registrationType: "self", age: "", gender: "", location: "",
     emergencyContact: "", conditions: [], diabetesType: "", mobility: "independent",
-    medications: "", allergies: "",
+    medications: "", allergies: "", healthInsurance: "",
   });
   const [saving, setSaving] = useState(false);
 
@@ -208,6 +209,27 @@ function RegisterPage() {
               <input type="text" value={profile.allergies} placeholder={t.allergiesPlaceholder}
                 onChange={(e) => setProfile((p) => ({ ...p, allergies: e.target.value }))}
                 className="w-full rounded-xl border border-border/70 bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30" />
+            </div>
+
+            {/* Health Insurance */}
+            <div className="space-y-1.5">
+              <label className="text-sm font-medium">{t.insurance}</label>
+              <div className="grid grid-cols-2 gap-2">
+                {(["none","national","private","travel","company"] as const).map((val) => {
+                  const labels: Record<string, string> = { none: t.insuranceNone, national: t.insuranceNational, private: t.insurancePrivate, travel: t.insuranceTravel, company: t.insuranceCompany };
+                  return (
+                    <button key={val} type="button"
+                      onClick={() => setProfile((p) => ({ ...p, healthInsurance: val }))}
+                      className={`rounded-xl border px-3 py-2 text-sm text-start transition-colors ${
+                        profile.healthInsurance === val
+                          ? "border-primary bg-primary/10 text-primary font-semibold"
+                          : "border-border/60 bg-background hover:bg-muted"
+                      }`}>
+                      {labels[val]}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             {/* Actions */}

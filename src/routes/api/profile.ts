@@ -44,6 +44,7 @@ export const Route = createFileRoute("/api/profile")({
           diabetesType: (body.diabetesType as string) ?? null,
           medications: (body.medications as string) ?? null,
           allergies: (body.allergies as string) ?? null,
+          healthInsurance: (body.healthInsurance as string) ?? null,
           updatedAt: now,
         };
 

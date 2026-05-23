@@ -10,17 +10,13 @@ import {
   VolumeX,
   RotateCw,
   ArrowLeft,
-  BookOpen,
-  Globe,
 } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import ReactMarkdown from "react-markdown";
 import { toast } from "sonner";
+import { showAiError } from "@/lib/ai-error";
 import { useT } from "@/i18n";
-
-// ── Types ─────────────────────────────────────────────────────────────────────
-
-type ContextSource = "rag" | "tavily" | "none";
+import { SourceBadge, type ContextSource } from "./SourceBadge";
 
 
 // ── Web Speech API typings ────────────────────────────────────────────────────
@@ -53,35 +49,28 @@ const LOCALE_TO_LANG_NAME: Record<string, string> = {
   ar: "العربية", en: "English", ur: "اردو", hi: "हिन्दी", id: "Bahasa Indonesia", tr: "Türkçe",
 };
 
-function pickVoice(lang: string): SpeechSynthesisVoice | null {
-  if (typeof window === "undefined" || !window.speechSynthesis) return null;
-  const voices = window.speechSynthesis.getVoices();
-  if (!voices.length) return null;
-  const exact = voices.find((v) => v.lang.toLowerCase() === lang.toLowerCase());
-  if (exact) return exact;
-  const prefix = lang.split("-")[0].toLowerCase();
-  return voices.find((v) => v.lang.toLowerCase().startsWith(prefix)) ?? null;
+
+function stripMarkdown(text: string): string {
+  return text
+    .replace(/#{1,6}\s+/g, "")          // headings
+    .replace(/\*\*(.+?)\*\*/g, "$1")    // bold
+    .replace(/\*(.+?)\*/g, "$1")        // italic
+    .replace(/`{1,3}[^`]*`{1,3}/g, "") // inline/block code
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1") // links → label only
+    .replace(/^[-*+]\s+/gm, "")        // bullet points
+    .replace(/^\d+\.\s+/gm, "")        // numbered lists
+    .replace(/^>{1,}\s*/gm, "")        // blockquotes
+    .replace(/_{1,2}(.+?)_{1,2}/g, "$1") // underscores
+    .replace(/~~(.+?)~~/g, "$1")       // strikethrough
+    .replace(/\n{2,}/g, ". ")          // paragraph breaks → pause
+    .replace(/\n/g, " ")
+    .trim();
 }
 
-// ── Source badge ──────────────────────────────────────────────────────────────
-
-function SourceBadge({ source }: { source: ContextSource }) {
-  if (source === "rag") return (
-    <span className="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full bg-accent/10 text-accent border border-accent/20 mt-2">
-      <BookOpen className="size-3" /> من مراجع إشفاء
-    </span>
-  );
-  if (source === "tavily") return (
-    <span className="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-600 border border-blue-400/20 mt-2">
-      <Globe className="size-3" /> بحث الويب
-    </span>
-  );
-  return null;
-}
 
 // ── Main component ────────────────────────────────────────────────────────────
 
-export default function VoiceAgent() {
+export default function VoiceAgent({ compact = false }: { compact?: boolean }) {
   const { dict, locale } = useT();
   const bcp47 = LOCALE_TO_BCP47[locale] ?? "ar-SA";
   const langName = LOCALE_TO_LANG_NAME[locale] ?? "العربية";
@@ -112,7 +101,7 @@ export default function VoiceAgent() {
   const { messages, sendMessage, status } = useChat({
     id: chatId,
     transport,
-    onError: (e) => toast.error(e.message || "AI error"),
+    onError: (e) => showAiError(e),
   });
   const isLoading = status === "submitted" || status === "streaming";
 
@@ -183,40 +172,51 @@ export default function VoiceAgent() {
 
   useEffect(() => () => { try { recRef.current?.abort(); } catch { /* noop */ } }, []);
 
-  // ── Speech Synthesis ───────────────────────────────────────────────────────
-  const synthSupported = typeof window !== "undefined" && "speechSynthesis" in window;
+  // ── Speech Synthesis (Google TTS) ─────────────────────────────────────────
   const [autoSpeak, setAutoSpeak] = useState(true);
   const [speaking, setSpeaking] = useState(false);
   const lastSpokenIdRef = useRef<string | null>(null);
-
-  useEffect(() => {
-    if (!synthSupported) return;
-    const synth = window.speechSynthesis;
-    synth.onvoiceschanged = () => synth.getVoices();
-    synth.getVoices();
-    return () => { synth.onvoiceschanged = null; };
-  }, [synthSupported]);
-
-  const speak = useCallback((text: string) => {
-    if (!synthSupported || !text.trim()) return;
-    const synth = window.speechSynthesis;
-    synth.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    const voice = pickVoice(bcp47);
-    if (voice) u.voice = voice;
-    u.lang = voice?.lang ?? bcp47;
-    u.rate = 0.95; u.pitch = 1;
-    u.onstart = () => setSpeaking(true);
-    u.onend = () => setSpeaking(false);
-    u.onerror = () => setSpeaking(false);
-    synth.speak(u);
-  }, [bcp47, synthSupported]);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const stopSpeaking = useCallback(() => {
-    if (!synthSupported) return;
-    window.speechSynthesis.cancel();
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.src = "";
+      audioRef.current = null;
+    }
     setSpeaking(false);
-  }, [synthSupported]);
+  }, []);
+
+  const speak = useCallback(async (text: string) => {
+    const clean = stripMarkdown(text);
+    if (!clean) return;
+    stopSpeaking();
+    try {
+      const res = await fetch("/api/tts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: clean, lang: bcp47 }),
+      });
+      if (!res.ok) return;
+      const { audioContent } = await res.json() as { audioContent: string };
+      if (!audioContent) return;
+
+      const binary = atob(audioContent);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      const blob = new Blob([bytes], { type: "audio/mpeg" });
+      const url = URL.createObjectURL(blob);
+
+      const audio = new Audio(url);
+      audioRef.current = audio;
+      setSpeaking(true);
+      audio.onended = () => { URL.revokeObjectURL(url); setSpeaking(false); };
+      audio.onerror = () => { URL.revokeObjectURL(url); setSpeaking(false); };
+      await audio.play();
+    } catch {
+      setSpeaking(false);
+    }
+  }, [bcp47, stopSpeaking]);
 
   const lastAssistant = useMemo(() => {
     for (let i = messages.length - 1; i >= 0; i--) {
@@ -228,10 +228,10 @@ export default function VoiceAgent() {
   useEffect(() => {
     if (!autoSpeak || isLoading || !lastAssistant) return;
     if (lastSpokenIdRef.current === lastAssistant.id) return;
-    const text = lastAssistant.parts.map((p) => (p.type === "text" ? p.text : "")).join("").trim();
-    if (!text) return;
+    const raw = lastAssistant.parts.map((p) => (p.type === "text" ? p.text : "")).join("").trim();
+    if (!raw) return;
     lastSpokenIdRef.current = lastAssistant.id;
-    speak(text);
+    speak(raw);
   }, [autoSpeak, isLoading, lastAssistant, speak]);
 
   // ── Derived state ──────────────────────────────────────────────────────────
@@ -260,29 +260,31 @@ export default function VoiceAgent() {
 
       {/* Top bar */}
       <div className="flex items-center justify-between px-4 sm:px-6 py-4 border-b border-border/60 bg-background/80 backdrop-blur-sm shrink-0">
-        <Link
-          to="/assistant"
-          className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
-        >
-          <ArrowLeft className="size-4" />
-          {dict.voice.backToChat}
-        </Link>
+        {compact ? (
+          <span className="text-sm font-semibold text-foreground/80">{dict.voice.title}</span>
+        ) : (
+          <Link
+            to="/assistant"
+            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
+          >
+            <ArrowLeft className="size-4" />
+            {dict.voice.backToChat}
+          </Link>
+        )}
         <div className="flex items-center gap-2">
-          {synthSupported && (
-            <button
-              type="button"
-              onClick={() => { if (speaking) stopSpeaking(); setAutoSpeak((v) => !v); }}
-              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
-                autoSpeak
-                  ? "border-primary/40 bg-primary/10 text-primary"
-                  : "border-border bg-muted/40 text-muted-foreground"
-              }`}
-              aria-pressed={autoSpeak}
-            >
-              {autoSpeak ? <Volume2 className="size-3.5" /> : <VolumeX className="size-3.5" />}
-              {autoSpeak ? dict.voice.speakerOn : dict.voice.speakerOff}
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => { if (speaking) stopSpeaking(); setAutoSpeak((v) => !v); }}
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
+              autoSpeak
+                ? "border-primary/40 bg-primary/10 text-primary"
+                : "border-border bg-muted/40 text-muted-foreground"
+            }`}
+            aria-pressed={autoSpeak}
+          >
+            {autoSpeak ? <Volume2 className="size-3.5" /> : <VolumeX className="size-3.5" />}
+            {autoSpeak ? dict.voice.speakerOn : dict.voice.speakerOff}
+          </button>
           <button
             type="button" onClick={reset}
             className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
@@ -293,15 +295,17 @@ export default function VoiceAgent() {
         </div>
       </div>
 
-      {/* Title */}
-      <div className="text-center pt-8 pb-4 shrink-0">
-        <h1 className="text-2xl font-bold tracking-tight">{dict.voice.title}</h1>
-        <p className="text-sm text-muted-foreground mt-1">{dict.voice.subtitle}</p>
-      </div>
+      {/* Title — full page only */}
+      {!compact && (
+        <div className="text-center pt-8 pb-4 shrink-0">
+          <h1 className="text-2xl font-bold tracking-tight">{dict.voice.title}</h1>
+          <p className="text-sm text-muted-foreground mt-1">{dict.voice.subtitle}</p>
+        </div>
+      )}
 
       {/* Orb */}
       <div className="flex flex-col items-center shrink-0 py-2">
-        <div className="relative size-52 sm:size-60 flex items-center justify-center">
+        <div className={`relative flex items-center justify-center ${compact ? "size-36 sm:size-40" : "size-52 sm:size-60"}`}>
           <span aria-hidden className={`absolute inset-0 rounded-full bg-eshfaa-gradient blur-3xl transition-opacity duration-500 ${isActive ? "opacity-25" : "opacity-10"}`} />
           {isActive && (
             <>
@@ -315,11 +319,11 @@ export default function VoiceAgent() {
             onClick={listening ? stopListening : startListening}
             disabled={!recognitionSupported || isLoading}
             aria-label={listening ? dict.voice.stop : dict.voice.start}
-            className={`relative size-32 sm:size-36 rounded-full bg-eshfaa-gradient text-white flex items-center justify-center shadow-eshfaa-glow hover:scale-[1.04] active:scale-[0.97] transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed focus:outline-none focus:ring-4 focus:ring-primary/30 ${listening ? "scale-[1.06]" : ""}`}
+            className={`relative rounded-full bg-eshfaa-gradient text-white flex items-center justify-center shadow-eshfaa-glow hover:scale-[1.04] active:scale-[0.97] transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed focus:outline-none focus:ring-4 focus:ring-primary/30 ${listening ? "scale-[1.06]" : ""} ${compact ? "size-20 sm:size-24" : "size-32 sm:size-36"}`}
           >
-            {isLoading ? <Loader2 className="size-14 animate-spin" />
-              : listening ? <MicOff className="size-14" />
-              : <Mic className="size-14" />}
+            {isLoading ? <Loader2 className={`animate-spin ${compact ? "size-9" : "size-14"}`} />
+              : listening ? <MicOff className={compact ? "size-9" : "size-14"} />
+              : <Mic className={compact ? "size-9" : "size-14"} />}
           </button>
         </div>
         <p className="mt-3 text-base font-semibold text-foreground/80">{statusText}</p>

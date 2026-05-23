@@ -14,7 +14,8 @@
     "deploy": "npm run build && wrangler deploy",
     "cf-typegen": "wrangler types",
     "db:generate": "drizzle-kit generate",
-    "db:migrate:local": "wrangler d1 execute eshfaa-db --local --file=",
+    "db:migrate:local": "wrangler d1 execute eshfaa-db --local --file=./drizzle/0000_wise_boom_boom.sql && wrangler d1 execute eshfaa-db --local --file=./drizzle/0001_health_profile_fields.sql && wrangler d1 execute eshfaa-db --local --file=./drizzle/0002_memory_and_chats.sql",
+    "db:migrate:remote": "wrangler d1 execute eshfaa-db --remote --file=./drizzle/0000_wise_boom_boom.sql && wrangler d1 execute eshfaa-db --remote --file=./drizzle/0001_health_profile_fields.sql && wrangler d1 execute eshfaa-db --remote --file=./drizzle/0002_memory_and_chats.sql",
     "lint": "eslint .",
     "format": "prettier --write .",
     "ingest": "node scripts/ingest.mjs"

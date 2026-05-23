@@ -5,10 +5,12 @@ import { ur } from "./ur";
 import { hi } from "./hi";
 import { id } from "./id";
 import { tr } from "./tr";
+import { fr } from "./fr";
+import { bn } from "./bn";
 import { LOCALE_META, LOCALES, type Locale } from "./types";
 import type { UIDict } from "./types";
 
-const DICTS: Record<Locale, UIDict> = { ar, en, ur, hi, id, tr };
+const DICTS: Record<Locale, UIDict> = { ar, en, ur, hi, id, tr, fr, bn };
 
 type Ctx = { locale: Locale; dict: UIDict; setLocale: (l: Locale) => void; dir: "ltr" | "rtl" };
 const I18nCtx = createContext<Ctx | null>(null);

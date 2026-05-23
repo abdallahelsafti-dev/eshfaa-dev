@@ -23,7 +23,7 @@ const QDRANT_URL     = process.env.QDRANT_CLIENT;
 const QDRANT_API_KEY = process.env.QDRANT_API;
 const COLLECTION     = "eshfaa-knowledge";
 const EMBED_MODEL    = "models/gemini-embedding-001";
-const VECTOR_SIZE    = 768;
+const VECTOR_SIZE    = 3072;
 const BATCH_SIZE     = 8;   // embeddings per API call burst
 const MAX_CHUNK_CHARS = 1200;
 
@@ -98,7 +98,7 @@ async function ensureCollection() {
 // ── 4. Embed a single text ────────────────────────────────────────────────────
 async function embed(text, taskType = "RETRIEVAL_DOCUMENT") {
   const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1/${EMBED_MODEL}:embedContent?key=${GOOGLE_API_KEY}`,
+    `https://generativelanguage.googleapis.com/v1beta/${EMBED_MODEL}:embedContent?key=${GOOGLE_API_KEY}`,
     {
       method: "POST",
       headers: { "Content-Type": "application/json" },

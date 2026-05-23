@@ -31,6 +31,8 @@ export const en: UIDict = {
     ],
     disclaimer: "This assistant is for education only and does not diagnose. For severe symptoms, call 937 immediately.",
     thinking: "Eshfaa is thinking…",
+    modelFast: "Fast",
+    modelDeep: "Deep",
   },
   services: {
     title: "Eshfaa Medical Services",
@@ -80,6 +82,8 @@ export const en: UIDict = {
       cane: "Walking cane / Walker", wheelchair: "Wheelchair",
       medications: "Current medications", medicationsPlaceholder: "List your medications (name & dose)…",
       allergies: "Allergies", allergiesPlaceholder: "e.g. Penicillin, nuts…",
+      insurance: "Health Insurance", insuranceNone: "No insurance", insuranceNational: "National health",
+      insurancePrivate: "Private insurance", insuranceTravel: "Travel insurance", insuranceCompany: "Company insurance",
     },
   },
   voice: { title: "AI Voice Health Educator", subtitle: "Speak with our Gulf Arabic voice concierge — AI powered", start: "Start voice session", stop: "End session", idle: "Tap the microphone to begin", connecting: "Connecting…", listening: "The assistant is listening", speaking: "The assistant is speaking", hint: "Speak in Gulf Arabic or Modern Standard Arabic — the assistant replies in a calm physician-educator voice.", tagArabic: "Gulf Arabic", tagLowLatency: "Low latency", tagInterruption: "Interruption aware", whatsappCta: "Talk to Eshfaa team on WhatsApp", credibility: "Developed under the supervision of the Eshfaa Medical Team, led by Dr. Abdallah Elsafti Elsaeidy — CMO and Co-Founder of Eshfaa.", elderlyHint: "Speak naturally — as if talking to your doctor. You can interrupt the assistant any time.", testButton: "Test Voice Assistant", testRunning: "Running test…", testMic: "Microphone access", testToken: "ElevenLabs connection", testReady: "All checks passed — voice ready", testFailed: "Voice unavailable — use the text chat below", fallbackTitle: "Text chat fallback", fallbackHint: "If voice is blocked or unavailable, chat with the assistant in text below.", useTextChat: "Use text chat instead", speakerOn: "Voice on", speakerOff: "Voice off", unsupported: "Your browser does not support voice recognition. Please use the text chat or Chrome on mobile.", tagBrowserNative: "Browser native", tagPrivate: "Fully private", backToChat: "Back to text chat", tryVoice: "Try Voice Mode", tryVoiceDesc: "Speak in your language and get audio replies from Eshfaa" },

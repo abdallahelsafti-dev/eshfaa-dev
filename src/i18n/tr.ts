@@ -31,6 +31,8 @@ export const tr: UIDict = {
     ],
     disclaimer: "Bu asistan yalnızca eğitim amaçlıdır. Şiddetli belirtilerde hemen 937'yi arayın.",
     thinking: "Eshfaa düşünüyor…",
+    modelFast: "Hızlı",
+    modelDeep: "Derin",
   },
   services: {
     title: "Eshfaa Tıbbi Hizmetleri",
@@ -80,6 +82,8 @@ export const tr: UIDict = {
       cane: "Baston / Yürüteç", wheelchair: "Tekerlekli sandalye",
       medications: "Mevcut ilaçlar", medicationsPlaceholder: "İlaçlarınızı listeleyin (ad ve doz)…",
       allergies: "Alerjiler", allergiesPlaceholder: "örn. Penisilin, kuruyemiş…",
+      insurance: "Sağlık Sigortası", insuranceNone: "Sigorta yok", insuranceNational: "Ulusal sağlık",
+      insurancePrivate: "Özel sigorta", insuranceTravel: "Seyahat sigortası", insuranceCompany: "Şirket sigortası",
     },
   },
   voice: { title: "Yapay Zekâ Sesli Sağlık Eğitmeni", subtitle: "Eshfaa Körfez Arapçası sesli asistanıyla konuşun", start: "Sesli oturumu başlat", stop: "Oturumu bitir", idle: "Başlamak için mikrofona dokunun", connecting: "Bağlanıyor…", listening: "Asistan dinliyor", speaking: "Asistan konuşuyor", hint: "Körfez Arapçası veya Fusha ile konuşun — asistan sakin bir hekim sesiyle yanıtlar.", tagArabic: "Körfez Arapçası", tagLowLatency: "Düşük gecikme", tagInterruption: "Kesinti farkında", whatsappCta: "Eshfaa ekibiyle WhatsApp'tan konuşun", credibility: "Bu platform Eshfaa Tıbbi Ekibi gözetiminde, Dr. Abdallah Elsafti Elsaeidy — CMO ve Eshfaa Kurucu Ortağı — liderliğinde geliştirilmiştir.", elderlyHint: "Doğal konuşun — doktorunuzla konuşur gibi. Asistanı istediğiniz zaman kesebilirsiniz.", testButton: "Sesli Asistanı Test Et", testRunning: "Test çalışıyor…", testMic: "Mikrofon erişimi", testToken: "ElevenLabs bağlantısı", testReady: "Her şey hazır", testFailed: "Ses kullanılamıyor — aşağıdaki metin sohbetini kullanın", fallbackTitle: "Metin sohbeti yedeği", fallbackHint: "Ses çalışmazsa aşağıdan metin olarak yazabilirsiniz.", useTextChat: "Metin sohbetini kullan", speakerOn: "Ses açık", speakerOff: "Ses kapalı", unsupported: "Tarayıcınız ses tanımayı desteklemiyor. Lütfen metin sohbetini veya mobilde Chrome'u kullanın.", tagBrowserNative: "Tarayıcı yerel", tagPrivate: "Tamamen özel", backToChat: "Metin sohbetine dön", tryVoice: "Sesli Modu Dene", tryVoiceDesc: "Kendi dilinde konuş ve Eshfaa'dan sesli yanıt al" },

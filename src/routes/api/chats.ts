@@ -48,7 +48,7 @@ export const Route = createFileRoute("/api/chats")({
 
         const db = drizzle(env.DB);
         const now = new Date();
-        let body: { action?: string; sessionId?: string; title?: string };
+        let body: { action?: string; sessionId?: string; title?: string; role?: string; content?: string };
         try { body = (await request.json()) as typeof body; }
         catch { return new Response("Invalid JSON", { status: 400 }); }
 
@@ -76,6 +76,21 @@ export const Route = createFileRoute("/api/chats")({
         if (body.action === "update_title" && body.sessionId && body.title) {
           await db.update(chatSession)
             .set({ title: body.title, updatedAt: now })
+            .where(and(eq(chatSession.id, body.sessionId), eq(chatSession.userId, session.user.id)));
+          return Response.json({ ok: true });
+        }
+
+        // ── Save partial / stopped message ──────────────────────────────────
+        if (body.action === "save_message" && body.sessionId && body.content && body.role) {
+          await db.insert(chatMessage).values({
+            id: crypto.randomUUID(),
+            sessionId: body.sessionId,
+            userId: session.user.id,
+            role: body.role,
+            content: body.content,
+            createdAt: now,
+          });
+          await db.update(chatSession).set({ updatedAt: now })
             .where(and(eq(chatSession.id, body.sessionId), eq(chatSession.userId, session.user.id)));
           return Response.json({ ok: true });
         }

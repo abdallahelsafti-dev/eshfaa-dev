@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useT } from "@/i18n";
 import EmergencyBlock from "@/components/EmergencyBlock";
 import { MessageCircle, Mail, Phone, AlertTriangle } from "lucide-react";
-import nosok from "@/assets/nosok.png";
+
 
 export const Route = createFileRoute("/contact")({
   head: () => ({ meta: [
@@ -23,9 +23,6 @@ function ContactPage() {
       {/* ── Noosok Contact Banner ────────────────────────────────────────── */}
       <div className="mb-10 rounded-3xl border border-amber-400/40 bg-amber-50/60 dark:bg-amber-950/20 p-6 sm:p-8">
         <div className="flex flex-col sm:flex-row sm:items-center gap-4 mb-6">
-          <a href="https://app.noosok.com/" target="_blank" rel="noreferrer" className="shrink-0">
-            <img src={nosok} alt="Noosok" className="h-16 w-auto object-contain hover:opacity-80 transition-opacity" />
-          </a>
           <div>
             <h2 className="text-xl font-bold">تواصل مع فريق نسك</h2>
             <p className="text-sm text-muted-foreground mt-0.5">Contact Noosok Team · <a href="https://app.noosok.com/" target="_blank" rel="noreferrer" className="underline hover:text-foreground">app.noosok.com</a></p>

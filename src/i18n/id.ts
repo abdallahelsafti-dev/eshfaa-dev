@@ -31,6 +31,8 @@ export const id: UIDict = {
     ],
     disclaimer: "Asisten ini hanya untuk edukasi. Untuk gejala parah, hubungi 937 segera.",
     thinking: "Eshfaa sedang berpikir…",
+    modelFast: "Cepat",
+    modelDeep: "Mendalam",
   },
   services: {
     title: "Layanan Medis Eshfaa",
@@ -80,6 +82,8 @@ export const id: UIDict = {
       cane: "Tongkat / Alat bantu jalan", wheelchair: "Kursi roda",
       medications: "Obat saat ini", medicationsPlaceholder: "Daftar obat Anda (nama & dosis)…",
       allergies: "Alergi", allergiesPlaceholder: "mis. Penisilin, kacang…",
+      insurance: "Asuransi Kesehatan", insuranceNone: "Tanpa asuransi", insuranceNational: "Kesehatan nasional",
+      insurancePrivate: "Asuransi swasta", insuranceTravel: "Asuransi perjalanan", insuranceCompany: "Asuransi perusahaan",
     },
   },
   voice: { title: "Edukator Suara Kesehatan AI", subtitle: "Bicara dengan asisten suara Arab Teluk Eshfaa", start: "Mulai sesi suara", stop: "Akhiri sesi", idle: "Tekan mikrofon untuk memulai", connecting: "Menghubungkan…", listening: "Asisten mendengarkan", speaking: "Asisten berbicara", hint: "Bicaralah dalam Arab Teluk atau Arab Fusha — asisten menjawab dengan suara dokter yang tenang.", tagArabic: "Arab Teluk", tagLowLatency: "Latensi rendah", tagInterruption: "Sadar interupsi", whatsappCta: "Hubungi tim Eshfaa via WhatsApp", credibility: "Platform ini dikembangkan di bawah pengawasan Tim Medis Eshfaa, dipimpin oleh Dr. Abdallah Elsafti Elsaeidy — CMO dan Co-Founder Eshfaa.", elderlyHint: "Bicaralah secara alami — seperti berbicara dengan dokter Anda. Anda dapat menginterupsi kapan saja.", testButton: "Uji Asisten Suara", testRunning: "Menjalankan uji…", testMic: "Akses mikrofon", testToken: "Koneksi ElevenLabs", testReady: "Semua siap", testFailed: "Suara tidak tersedia — gunakan obrolan teks di bawah", fallbackTitle: "Cadangan obrolan teks", fallbackHint: "Jika suara tidak berfungsi, kirim pesan ke asisten secara teks di bawah.", useTextChat: "Gunakan obrolan teks", speakerOn: "Suara aktif", speakerOff: "Suara mati", unsupported: "Browser Anda tidak mendukung pengenalan suara. Gunakan chat teks atau Chrome di seluler.", tagBrowserNative: "Native browser", tagPrivate: "Sepenuhnya privat", backToChat: "Kembali ke chat teks", tryVoice: "Coba Mode Suara", tryVoiceDesc: "Bicara dalam bahasamu dan dapatkan jawaban audio dari Eshfaa" },

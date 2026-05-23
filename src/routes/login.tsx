@@ -61,7 +61,10 @@ function LoginPage() {
             </div>
 
             <div className="space-y-1.5">
-              <label htmlFor="password" className="text-sm font-medium">{t.password}</label>
+              <div className="flex items-center justify-between">
+                <label htmlFor="password" className="text-sm font-medium">{t.password}</label>
+                <Link to="/forgot-password" className="text-xs text-primary hover:underline">نسيت كلمة المرور؟</Link>
+              </div>
               <input
                 id="password"
                 type="password"
