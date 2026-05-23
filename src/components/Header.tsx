@@ -18,6 +18,7 @@ export default function Header() {
     { to: "/assistant", label: dict.nav.assistant },
     { to: "/pricing", label: "الأسعار" },
     { to: "/services", label: dict.nav.services },
+    { to: "/partners", label: dict.nav.partners },
     { to: "/about", label: dict.nav.about },
     { to: "/contact", label: dict.nav.contact },
   ] as const;

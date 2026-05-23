@@ -57,7 +57,23 @@ export function getAuth(db: D1Database) {
   const googleClientId = process.env.GOOGLE_CLIENT_ID;
   const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET;
 
+  // Origins allowed to make auth requests. Better-auth rejects anything else
+  // with INVALID_ORIGIN. Defaults cover dev + prod; extend via env without
+  // redeploying by setting BETTER_AUTH_EXTRA_ORIGINS="https://a.com,https://b.com".
+  const extraOrigins = (process.env.BETTER_AUTH_EXTRA_ORIGINS ?? "")
+    .split(",").map(s => s.trim()).filter(Boolean);
+
   const options: BetterAuthOptions = {
+    trustedOrigins: [
+      "http://localhost:1234",
+      "http://localhost:3000",
+      "http://localhost:8787",
+      "https://hajj.eshfaa.org",
+      "https://hajj.eshfaa.com",
+      "https://eshfaa.org",
+      "https://eshfaa.com",
+      ...extraOrigins,
+    ],
     database: drizzleAdapter(drizzle(db), {
       provider: "sqlite",
       schema: {

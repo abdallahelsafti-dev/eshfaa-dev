@@ -29,6 +29,7 @@ export default function Footer() {
           <h4 className="font-semibold text-sm mb-3">{dict.nav.contact}</h4>
           <ul className="space-y-2 text-sm text-muted-foreground">
             <li><Link to="/about" className="hover:text-foreground">{dict.nav.about}</Link></li>
+            <li><Link to="/partners" className="hover:text-foreground">{dict.nav.partners}</Link></li>
             <li><Link to="/contact" className="hover:text-foreground">{dict.nav.contact}</Link></li>
             <li><a href="https://wa.me/966537445169" className="hover:text-foreground">WhatsApp</a></li>
           </ul>

@@ -8,7 +8,7 @@ const ICONS = [Heart, Stethoscope, Users, Plane, ShieldCheck, Sparkles];
 export const Route = createFileRoute("/services")({
   head: () => ({ meta: [
     { title: "Medical Services · Eshfaa" },
-    { name: "description", content: "Hotel-based care, smart medical coordination, elderly companions, travel medicine, and 24/7 telemedicine in 6 languages." },
+    { name: "description", content: "Hotel-based care, smart medical coordination, elderly companions, travel medicine, and 24/7 telemedicine in 8 languages." },
   ]}),
   component: ServicesPage,
 });

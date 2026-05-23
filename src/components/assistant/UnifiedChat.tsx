@@ -9,8 +9,13 @@ import ReactMarkdown from "react-markdown";
 import { toast } from "sonner";
 import { showAiError } from "@/lib/ai-error";
 import { useT } from "@/i18n";
+import TurnstileWidget, { TURNSTILE_ENABLED } from "@/components/TurnstileWidget";
+import UpgradePrompt, { type BudgetErrorInfo } from "@/components/UpgradePrompt";
+import UsageIndicator, { type UsageIndicatorHandle } from "@/components/UsageIndicator";
 
 import { SourceBadge, type ContextSource } from "./SourceBadge";
+
+type BudgetError = BudgetErrorInfo;
 
 type SRResultEvent = {
   results: ArrayLike<ArrayLike<{ transcript: string }> & { isFinal: boolean }>;
@@ -75,6 +80,15 @@ export default function UnifiedChat() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const sessionIdRef = useRef<string | null>(null);
 
+  // ── Anon Turnstile + budget error UX ──────────────────────────────────────
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [turnstileConsumed, setTurnstileConsumed] = useState(false);
+  const turnstileTokenRef = useRef<string | null>(null);
+  turnstileTokenRef.current = turnstileToken;
+  const [budgetError, setBudgetError] = useState<BudgetError | null>(null);
+  const skipNextErrorRef = useRef(false);
+  const usageIndicatorRef = useRef<UsageIndicatorHandle>(null);
+
   const createSession = useCallback(async (): Promise<string | null> => {
     try {
       const r = await fetch("/api/chats", {
@@ -107,10 +121,40 @@ export default function UnifiedChat() {
         get modelChoice() { return modelChoiceRef.current; },
         get locale() { return localeRef.current; },
         get sessionId() { return sessionIdRef.current; },
+        get turnstileToken() { return turnstileTokenRef.current; },
       },
       fetch: async (url, init) => {
         const response = await window.fetch(url, init as RequestInit);
         contextSourceRef.current = (response.headers.get("X-Context-Source") ?? "none") as ContextSource;
+
+        // Intercept budget / Turnstile / profile errors → show inline UpgradePrompt
+        if (response.status === 429 || response.status === 401 || response.status === 403) {
+          try {
+            const data = await response.clone().json() as {
+              error?: string;
+              reason?: string;
+              message?: string;
+              tier?: string;
+              remaining?: { messages: number; tokens: number };
+            };
+            if (data.error === "budget_exceeded" || data.error === "turnstile_required" || data.error === "profile_incomplete") {
+              skipNextErrorRef.current = true;
+              setBudgetError({
+                reason: data.reason ?? data.error ?? "limit_reached",
+                message: data.message ?? "Limit reached.",
+                tier: data.tier,
+                remaining: data.remaining,
+              });
+              if (data.error === "turnstile_required") {
+                setTurnstileToken(null);
+                setTurnstileConsumed(false);
+              }
+            }
+          } catch { /* ignore parse errors */ }
+        } else {
+          // Successful request → token was consumed
+          setTurnstileConsumed(true);
+        }
         return response;
       },
     }),
@@ -122,7 +166,13 @@ export default function UnifiedChat() {
   const { messages, sendMessage, status, stop: stopStream } = useChat({
     id: chatId,
     transport,
-    onError: (e) => showAiError(e),
+    onError: (e) => {
+      if (skipNextErrorRef.current) {
+        skipNextErrorRef.current = false;
+        return;
+      }
+      showAiError(e);
+    },
   });
   const isLoading = status === "submitted" || status === "streaming";
 
@@ -132,6 +182,8 @@ export default function UnifiedChat() {
       if (last && contextSourceRef.current !== "none") {
         setMessageSources((prev) => ({ ...prev, [last.id]: contextSourceRef.current }));
       }
+      // Refresh usage indicator once the server has recorded this message's tokens.
+      void usageIndicatorRef.current?.refresh();
     }
     prevStatusRef.current = status;
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -145,9 +197,16 @@ export default function UnifiedChat() {
   const send = useCallback((text: string) => {
     const t = text.trim();
     if (!t || isLoading) return;
+
+    // Anon users must complete Turnstile (if enabled) on the first message
+    if (!isLoggedIn && TURNSTILE_ENABLED && !turnstileTokenRef.current) {
+      toast.error("يرجى إكمال التحقق البشري أولاً");
+      return;
+    }
+    if (budgetError) setBudgetError(null);
     sendMessage({ text: t });
     setInput("");
-  }, [isLoading, sendMessage]);
+  }, [isLoading, sendMessage, isLoggedIn, budgetError]);
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
@@ -304,6 +363,12 @@ export default function UnifiedChat() {
 
   // ── Render ─────────────────────────────────────────────────────────────────
   return (
+    <>
+    <UpgradePrompt
+      open={!!budgetError}
+      onOpenChange={(open) => { if (!open) setBudgetError(null); }}
+      error={budgetError}
+    />
     <div className="flex flex-col h-full bg-background">
 
       {/* Header */}
@@ -328,6 +393,8 @@ export default function UnifiedChat() {
             <Volume2 className="size-3" /> يتحدث
           </span>
         )}
+
+        <UsageIndicator ref={usageIndicatorRef} />
 
         <button type="button"
           onClick={() => { if (speaking) stopSpeaking(); setAutoSpeak((v) => !v); }}
@@ -389,6 +456,21 @@ export default function UnifiedChat() {
         {isLoading && status === "submitted" && (
           <p className="text-xs text-muted-foreground italic animate-pulse">{dict.assistant.thinking}</p>
         )}
+
+        {/* Budget / Turnstile / profile errors now shown via UpgradePrompt modal below */}
+
+        {/* ── Turnstile widget for anon users (first-message gate) ──────── */}
+        {!isLoggedIn && TURNSTILE_ENABLED && messages.length === 0 && !turnstileToken && (
+          <div className="pt-2">
+            <TurnstileWidget
+              onToken={(token) => setTurnstileToken(token)}
+              onError={() => setTurnstileToken(null)}
+              consumed={turnstileConsumed}
+              theme="auto"
+              size="flexible"
+            />
+          </div>
+        )}
       </div>
 
       {/* Input bar */}
@@ -439,5 +521,6 @@ export default function UnifiedChat() {
         </div>
       </div>
     </div>
+    </>
   );
 }

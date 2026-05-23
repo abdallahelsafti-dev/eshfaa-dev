@@ -1,5 +1,7 @@
 import "@tanstack/react-start";
 import { createFileRoute } from "@tanstack/react-router";
+import { getCfEnv } from "@/lib/cf-env";
+import { getAuth } from "@/lib/auth";
 
 // Male Neural2/WaveNet voices per BCP-47 locale
 const MALE_VOICES: Record<string, { languageCode: string; name: string }> = {
@@ -14,6 +16,25 @@ const MALE_VOICES: Record<string, { languageCode: string; name: string }> = {
 };
 
 const ttsHandler = async ({ request }: { request: Request }) => {
+  // Require auth — TTS playback is a registered-user feature.
+  // Anonymous abuse would otherwise let bots drain Google TTS quota.
+  try {
+    const env = getCfEnv();
+    const auth = getAuth(env.DB);
+    const session = await auth.api.getSession({ headers: request.headers });
+    if (!session?.user?.id) {
+      return new Response(JSON.stringify({ error: "auth_required" }), {
+        status: 401,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+  } catch {
+    return new Response(JSON.stringify({ error: "auth_failed" }), {
+      status: 401,
+      headers: { "Content-Type": "application/json" },
+    });
+  }
+
   const apiKey = process.env.GOOGLE_TTS_KEY;
   if (!apiKey) {
     return new Response(JSON.stringify({ error: "GOOGLE_TTS_KEY not configured" }), {

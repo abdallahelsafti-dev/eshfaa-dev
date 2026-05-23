@@ -16,5 +16,23 @@
 			"database_name": "eshfaa-db",
 			"database_id": "61f80bce-447b-484f-9fee-d47f29829a88"
 		}
+	],
+	"kv_namespaces": [
+		{
+			"binding": "ANON_USAGE",
+			"id": "aabaaec2e67b4caa96fec272de2248b3",
+			"remote": true
+		}
 	]
+	// KV: anonymous-session IP abuse defense (per-IP request counter).
+	// To enable: run `wrangler kv namespace create ANON_USAGE`, then uncomment
+	// the block below and paste the returned id.
+	//
+	// , "kv_namespaces": [
+	//   { "binding": "ANON_USAGE", "id": "REPLACE_WITH_KV_ID" }
+	// ]
+	//
+	// Turnstile (optional bot defense on anonymous chat):
+	//   wrangler secret put TURNSTILE_SECRET
+	// Plus VITE_TURNSTILE_SITE_KEY in .env for the front-end widget.
 }

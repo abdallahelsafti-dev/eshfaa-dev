@@ -9,6 +9,8 @@ import ReactMarkdown from "react-markdown";
 import { useT } from "@/i18n";
 import { toast } from "sonner";
 import { showAiError } from "@/lib/ai-error";
+import UpgradePrompt from "@/components/UpgradePrompt";
+import UsageIndicator, { type UsageIndicatorHandle } from "@/components/UsageIndicator";
 import { SourceBadge, type ContextSource } from "./SourceBadge";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -87,6 +89,12 @@ function ChatArea({
       .catch(() => {/* non-critical */});
   }, [sessionId]);
 
+  const [budgetError, setBudgetError] = useState<{
+    reason: string; message: string; tier?: string;
+  } | null>(null);
+  const skipNextErrorRef = useRef(false);
+  const usageIndicatorRef = useRef<UsageIndicatorHandle>(null);
+
   const transport = useMemo(
     () => new DefaultChatTransport({
       api: "/api/chat",
@@ -98,6 +106,21 @@ function ChatArea({
         const response = await window.fetch(url, init as RequestInit);
         const src = (response.headers.get("X-Context-Source") ?? "none") as ContextSource;
         contextSourceRef.current = src;
+        if (response.status === 429 || response.status === 401 || response.status === 403) {
+          try {
+            const data = await response.clone().json() as {
+              error?: string; reason?: string; message?: string; tier?: string;
+            };
+            if (data.error === "budget_exceeded" || data.error === "turnstile_required" || data.error === "profile_incomplete") {
+              skipNextErrorRef.current = true;
+              setBudgetError({
+                reason: data.reason ?? data.error ?? "limit_reached",
+                message: data.message ?? "Limit reached.",
+                tier: data.tier,
+              });
+            }
+          } catch { /* ignore */ }
+        }
         return response;
       },
     }),
@@ -109,7 +132,10 @@ function ChatArea({
   const { messages, sendMessage, status } = useChat({
     id: sessionId ?? "anon",
     transport,
-    onError: (e) => showAiError(e),
+    onError: (e) => {
+      if (skipNextErrorRef.current) { skipNextErrorRef.current = false; return; }
+      showAiError(e);
+    },
   });
 
   // When streaming finishes, associate the captured source with the last assistant message
@@ -119,6 +145,7 @@ function ChatArea({
       if (lastAssistant && contextSourceRef.current !== "none") {
         setMessageSources((prev) => ({ ...prev, [lastAssistant.id]: contextSourceRef.current }));
       }
+      void usageIndicatorRef.current?.refresh();
     }
     prevStatusRef.current = status;
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -190,6 +217,12 @@ function ChatArea({
   useEffect(() => () => { try { recRef.current?.abort(); } catch { /* noop */ } }, []);
 
   return (
+    <>
+    <UpgradePrompt
+      open={!!budgetError}
+      onOpenChange={(open) => { if (!open) setBudgetError(null); }}
+      error={budgetError}
+    />
     <div className="flex flex-col flex-1 min-w-0 min-h-0">
       {/* Header — matches LiveView layout */}
       <div className="flex items-center gap-2 px-3 py-2 border-b border-border/60 bg-soft-gradient shrink-0">
@@ -208,6 +241,8 @@ function ChatArea({
             <BrainCircuit className="size-3" /> {dict.assistant.modelDeep}
           </button>
         </div>
+
+        <UsageIndicator ref={usageIndicatorRef} />
 
         {/* History / sidebar toggle */}
         {isLoggedIn && (
@@ -258,6 +293,8 @@ function ChatArea({
         {isLoading && status === "submitted" && (
           <div className="text-sm text-muted-foreground italic animate-pulse">{dict.assistant.thinking}</div>
         )}
+
+        {/* Budget / Turnstile / profile errors shown via UpgradePrompt modal */}
       </div>
 
       {/* Input */}
@@ -285,6 +322,7 @@ function ChatArea({
         </button>
       </form>
     </div>
+    </>
   );
 }
 

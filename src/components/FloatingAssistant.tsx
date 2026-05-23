@@ -1,13 +1,17 @@
 import { useState } from "react";
-import { Stethoscope, X, MessageSquare, Radio } from "lucide-react";
+import { Stethoscope, X, MessageSquare, Radio, Lock } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 import UnifiedChat from "./assistant/UnifiedChat";
 import LiveView from "./assistant/LiveView";
+import { useSession } from "@/lib/auth-client";
 
 type Mode = "chat" | "live";
 
 export default function FloatingAssistant() {
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<Mode>("chat");
+  const { data: session } = useSession();
+  const isLoggedIn = Boolean(session?.user);
 
   return (
     <>
@@ -40,13 +44,21 @@ export default function FloatingAssistant() {
               <button
                 type="button"
                 onClick={() => setMode("live")}
+                disabled={!isLoggedIn}
+                title={isLoggedIn ? "" : "سجّل دخولك لتفعيل المحادثة الصوتية"}
                 className={`flex items-center gap-1 text-xs px-2.5 py-1 rounded-full transition-colors ${
-                  mode === "live"
-                    ? "bg-red-500/10 text-red-600 dark:text-red-400 font-semibold shadow-sm"
-                    : "text-muted-foreground hover:text-foreground"
+                  !isLoggedIn
+                    ? "text-muted-foreground/50 cursor-not-allowed"
+                    : mode === "live"
+                      ? "bg-red-500/10 text-red-600 dark:text-red-400 font-semibold shadow-sm"
+                      : "text-muted-foreground hover:text-foreground"
                 }`}
               >
-                <Radio className={`size-3 ${mode === "live" ? "animate-pulse" : ""}`} />
+                {isLoggedIn ? (
+                  <Radio className={`size-3 ${mode === "live" ? "animate-pulse" : ""}`} />
+                ) : (
+                  <Lock className="size-3" />
+                )}
                 مباشر
               </button>
             </div>
@@ -66,9 +78,29 @@ export default function FloatingAssistant() {
             <div className={mode === "chat" ? "block h-full" : "hidden"}>
               <UnifiedChat />
             </div>
-            <div className={mode === "live" ? "block h-full" : "hidden"}>
+            <div className={mode === "live" && isLoggedIn ? "block h-full" : "hidden"}>
               <LiveView />
             </div>
+            {/* Locked state for live tab when user isn't logged in */}
+            {mode === "live" && !isLoggedIn && (
+              <div className="flex flex-col items-center justify-center h-full px-6 text-center gap-3">
+                <div className="size-14 rounded-full bg-muted flex items-center justify-center">
+                  <Lock className="size-6 text-muted-foreground" />
+                </div>
+                <p className="text-sm font-semibold">المحادثة الصوتية المباشرة</p>
+                <p className="text-xs text-muted-foreground leading-relaxed max-w-[260px]">
+                  ميزة مدفوعة — سجّل دخولك واشترك للحصول على محادثة صوتية مع المساعد الصحي
+                </p>
+                <div className="flex gap-2 mt-2">
+                  <Link to="/login" className="text-xs px-4 py-2 rounded-full bg-eshfaa-gradient text-white font-semibold">
+                    تسجيل الدخول
+                  </Link>
+                  <Link to="/pricing" className="text-xs px-4 py-2 rounded-full border border-border font-semibold">
+                    الباقات
+                  </Link>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}

@@ -14,7 +14,7 @@ export const LOCALE_META: Record<Locale, { label: string; native: string; dir: "
 
 export type UIDict = {
   brand: { name: string; tagline: string };
-  nav: { home: string; library: string; assistant: string; voice: string; services: string; about: string; contact: string; profile: string };
+  nav: { home: string; library: string; assistant: string; voice: string; services: string; about: string; contact: string; profile: string; partners: string };
   cta: { askAssistant: string; whatsapp: string; callEmergency: string; explore: string; readMore: string; downloadPdf: string };
   home: {
     heroEyebrow: string;
@@ -79,6 +79,51 @@ export type UIDict = {
   about: { title: string; subtitle: string; body: string };
   contact: { title: string; subtitle: string };
   footer: { rights: string; medicalReview: string };
+  partners: {
+    homeTitle: string;
+    homeSubtitle: string;
+    pageTitle: string;
+    pageSubtitle: string;
+    pageBody: string;
+    ctaButton: string;
+    ctaHint: string;
+    visitWebsite: string;
+  };
+  usage: {
+    title: string;
+    tier: string;
+    tierAnon: string;
+    tierFree: string;
+    tierMonthly: string;
+    tierAnnual: string;
+    tierLifetime: string;
+    tokens: string;
+    voice: string;
+    today: string;
+    thisMonth: string;
+    capReached: string;
+    upgrade: string;
+    topup: string;
+    topupCta: string;
+    unlimited: string;
+    refreshIn: string;
+    // Topup bundle UI
+    bundleSingleTitle: string;
+    bundleTripleTitle: string;
+    bundleMegaTitle: string;
+    bundleSingleSubtitle: string;
+    bundleTripleSubtitle: string;
+    bundleMegaSubtitle: string;
+    bundleMostPopular: string;
+    bundleBestValue: string;
+    bundleSave: string;
+    bundleBuy: string;
+    bundlePreparing: string;
+    bundleHeader: string;
+    bundleSubheader: string;
+    bundleCancelHint: string;
+    bundleCancelLink: string;
+  };
   auth: {
     signOut: string;
     signIn: {
@@ -101,6 +146,20 @@ export type UIDict = {
       allergies: string; allergiesPlaceholder: string;
       insurance: string; insuranceNone: string; insuranceNational: string;
       insurancePrivate: string; insuranceTravel: string; insuranceCompany: string;
+      // ── Mandatory verification fields ────────────────────────────────────
+      verificationTitle: string;
+      verificationSubtitle: string;
+      nationalId: string;
+      nationalIdPlaceholder: string;
+      nationalIdInvalid: string;
+      nationalIdTaken: string;
+      insuranceCompanyName: string;
+      insuranceCompanyPlaceholder: string;
+      policyNumber: string;
+      policyNumberPlaceholder: string;
+      policyTaken: string;
+      profileIncompleteHint: string;
+      completeProfile: string;
     };
   };
 };

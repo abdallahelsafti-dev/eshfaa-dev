@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as VoiceRouteImport } from './routes/voice'
+import { Route as TopupRouteImport } from './routes/topup'
 import { Route as ServicesRouteImport } from './routes/services'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as RegisterRouteImport } from './routes/register'
@@ -17,6 +18,7 @@ import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PaymentSuccessRouteImport } from './routes/payment-success'
 import { Route as PaymentFailureRouteImport } from './routes/payment-failure'
+import { Route as PartnersRouteImport } from './routes/partners'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as ContactRouteImport } from './routes/contact'
@@ -25,8 +27,10 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as LibraryIndexRouteImport } from './routes/library/index'
 import { Route as LibraryTopicIdRouteImport } from './routes/library/$topicId'
+import { Route as ApiUsageRouteImport } from './routes/api/usage'
 import { Route as ApiTtsLiveRouteImport } from './routes/api/tts-live'
 import { Route as ApiTtsRouteImport } from './routes/api/tts'
+import { Route as ApiPromoValidateRouteImport } from './routes/api/promo-validate'
 import { Route as ApiProfileRouteImport } from './routes/api/profile'
 import { Route as ApiPaymentCreateRouteImport } from './routes/api/payment-create'
 import { Route as ApiPaymentCallbackRouteImport } from './routes/api/payment-callback'
@@ -38,6 +42,11 @@ import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 const VoiceRoute = VoiceRouteImport.update({
   id: '/voice',
   path: '/voice',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TopupRoute = TopupRouteImport.update({
+  id: '/topup',
+  path: '/topup',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ServicesRoute = ServicesRouteImport.update({
@@ -73,6 +82,11 @@ const PaymentSuccessRoute = PaymentSuccessRouteImport.update({
 const PaymentFailureRoute = PaymentFailureRouteImport.update({
   id: '/payment-failure',
   path: '/payment-failure',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PartnersRoute = PartnersRouteImport.update({
+  id: '/partners',
+  path: '/partners',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -115,6 +129,11 @@ const LibraryTopicIdRoute = LibraryTopicIdRouteImport.update({
   path: '/library/$topicId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiUsageRoute = ApiUsageRouteImport.update({
+  id: '/api/usage',
+  path: '/api/usage',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiTtsLiveRoute = ApiTtsLiveRouteImport.update({
   id: '/api/tts-live',
   path: '/api/tts-live',
@@ -123,6 +142,11 @@ const ApiTtsLiveRoute = ApiTtsLiveRouteImport.update({
 const ApiTtsRoute = ApiTtsRouteImport.update({
   id: '/api/tts',
   path: '/api/tts',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPromoValidateRoute = ApiPromoValidateRouteImport.update({
+  id: '/api/promo-validate',
+  path: '/api/promo-validate',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiProfileRoute = ApiProfileRouteImport.update({
@@ -168,6 +192,7 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
+  '/partners': typeof PartnersRoute
   '/payment-failure': typeof PaymentFailureRoute
   '/payment-success': typeof PaymentSuccessRoute
   '/pricing': typeof PricingRoute
@@ -175,6 +200,7 @@ export interface FileRoutesByFullPath {
   '/register': typeof RegisterRoute
   '/reset-password': typeof ResetPasswordRoute
   '/services': typeof ServicesRoute
+  '/topup': typeof TopupRoute
   '/voice': typeof VoiceRoute
   '/api/chat': typeof ApiChatRoute
   '/api/chats': typeof ApiChatsRoute
@@ -182,8 +208,10 @@ export interface FileRoutesByFullPath {
   '/api/payment-callback': typeof ApiPaymentCallbackRoute
   '/api/payment-create': typeof ApiPaymentCreateRoute
   '/api/profile': typeof ApiProfileRoute
+  '/api/promo-validate': typeof ApiPromoValidateRoute
   '/api/tts': typeof ApiTtsRoute
   '/api/tts-live': typeof ApiTtsLiveRoute
+  '/api/usage': typeof ApiUsageRoute
   '/library/$topicId': typeof LibraryTopicIdRoute
   '/library/': typeof LibraryIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -195,6 +223,7 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
+  '/partners': typeof PartnersRoute
   '/payment-failure': typeof PaymentFailureRoute
   '/payment-success': typeof PaymentSuccessRoute
   '/pricing': typeof PricingRoute
@@ -202,6 +231,7 @@ export interface FileRoutesByTo {
   '/register': typeof RegisterRoute
   '/reset-password': typeof ResetPasswordRoute
   '/services': typeof ServicesRoute
+  '/topup': typeof TopupRoute
   '/voice': typeof VoiceRoute
   '/api/chat': typeof ApiChatRoute
   '/api/chats': typeof ApiChatsRoute
@@ -209,8 +239,10 @@ export interface FileRoutesByTo {
   '/api/payment-callback': typeof ApiPaymentCallbackRoute
   '/api/payment-create': typeof ApiPaymentCreateRoute
   '/api/profile': typeof ApiProfileRoute
+  '/api/promo-validate': typeof ApiPromoValidateRoute
   '/api/tts': typeof ApiTtsRoute
   '/api/tts-live': typeof ApiTtsLiveRoute
+  '/api/usage': typeof ApiUsageRoute
   '/library/$topicId': typeof LibraryTopicIdRoute
   '/library': typeof LibraryIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -223,6 +255,7 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
+  '/partners': typeof PartnersRoute
   '/payment-failure': typeof PaymentFailureRoute
   '/payment-success': typeof PaymentSuccessRoute
   '/pricing': typeof PricingRoute
@@ -230,6 +263,7 @@ export interface FileRoutesById {
   '/register': typeof RegisterRoute
   '/reset-password': typeof ResetPasswordRoute
   '/services': typeof ServicesRoute
+  '/topup': typeof TopupRoute
   '/voice': typeof VoiceRoute
   '/api/chat': typeof ApiChatRoute
   '/api/chats': typeof ApiChatsRoute
@@ -237,8 +271,10 @@ export interface FileRoutesById {
   '/api/payment-callback': typeof ApiPaymentCallbackRoute
   '/api/payment-create': typeof ApiPaymentCreateRoute
   '/api/profile': typeof ApiProfileRoute
+  '/api/promo-validate': typeof ApiPromoValidateRoute
   '/api/tts': typeof ApiTtsRoute
   '/api/tts-live': typeof ApiTtsLiveRoute
+  '/api/usage': typeof ApiUsageRoute
   '/library/$topicId': typeof LibraryTopicIdRoute
   '/library/': typeof LibraryIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -252,6 +288,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/forgot-password'
     | '/login'
+    | '/partners'
     | '/payment-failure'
     | '/payment-success'
     | '/pricing'
@@ -259,6 +296,7 @@ export interface FileRouteTypes {
     | '/register'
     | '/reset-password'
     | '/services'
+    | '/topup'
     | '/voice'
     | '/api/chat'
     | '/api/chats'
@@ -266,8 +304,10 @@ export interface FileRouteTypes {
     | '/api/payment-callback'
     | '/api/payment-create'
     | '/api/profile'
+    | '/api/promo-validate'
     | '/api/tts'
     | '/api/tts-live'
+    | '/api/usage'
     | '/library/$topicId'
     | '/library/'
     | '/api/auth/$'
@@ -279,6 +319,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/forgot-password'
     | '/login'
+    | '/partners'
     | '/payment-failure'
     | '/payment-success'
     | '/pricing'
@@ -286,6 +327,7 @@ export interface FileRouteTypes {
     | '/register'
     | '/reset-password'
     | '/services'
+    | '/topup'
     | '/voice'
     | '/api/chat'
     | '/api/chats'
@@ -293,8 +335,10 @@ export interface FileRouteTypes {
     | '/api/payment-callback'
     | '/api/payment-create'
     | '/api/profile'
+    | '/api/promo-validate'
     | '/api/tts'
     | '/api/tts-live'
+    | '/api/usage'
     | '/library/$topicId'
     | '/library'
     | '/api/auth/$'
@@ -306,6 +350,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/forgot-password'
     | '/login'
+    | '/partners'
     | '/payment-failure'
     | '/payment-success'
     | '/pricing'
@@ -313,6 +358,7 @@ export interface FileRouteTypes {
     | '/register'
     | '/reset-password'
     | '/services'
+    | '/topup'
     | '/voice'
     | '/api/chat'
     | '/api/chats'
@@ -320,8 +366,10 @@ export interface FileRouteTypes {
     | '/api/payment-callback'
     | '/api/payment-create'
     | '/api/profile'
+    | '/api/promo-validate'
     | '/api/tts'
     | '/api/tts-live'
+    | '/api/usage'
     | '/library/$topicId'
     | '/library/'
     | '/api/auth/$'
@@ -334,6 +382,7 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   LoginRoute: typeof LoginRoute
+  PartnersRoute: typeof PartnersRoute
   PaymentFailureRoute: typeof PaymentFailureRoute
   PaymentSuccessRoute: typeof PaymentSuccessRoute
   PricingRoute: typeof PricingRoute
@@ -341,6 +390,7 @@ export interface RootRouteChildren {
   RegisterRoute: typeof RegisterRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ServicesRoute: typeof ServicesRoute
+  TopupRoute: typeof TopupRoute
   VoiceRoute: typeof VoiceRoute
   ApiChatRoute: typeof ApiChatRoute
   ApiChatsRoute: typeof ApiChatsRoute
@@ -348,8 +398,10 @@ export interface RootRouteChildren {
   ApiPaymentCallbackRoute: typeof ApiPaymentCallbackRoute
   ApiPaymentCreateRoute: typeof ApiPaymentCreateRoute
   ApiProfileRoute: typeof ApiProfileRoute
+  ApiPromoValidateRoute: typeof ApiPromoValidateRoute
   ApiTtsRoute: typeof ApiTtsRoute
   ApiTtsLiveRoute: typeof ApiTtsLiveRoute
+  ApiUsageRoute: typeof ApiUsageRoute
   LibraryTopicIdRoute: typeof LibraryTopicIdRoute
   LibraryIndexRoute: typeof LibraryIndexRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
@@ -362,6 +414,13 @@ declare module '@tanstack/react-router' {
       path: '/voice'
       fullPath: '/voice'
       preLoaderRoute: typeof VoiceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/topup': {
+      id: '/topup'
+      path: '/topup'
+      fullPath: '/topup'
+      preLoaderRoute: typeof TopupRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/services': {
@@ -411,6 +470,13 @@ declare module '@tanstack/react-router' {
       path: '/payment-failure'
       fullPath: '/payment-failure'
       preLoaderRoute: typeof PaymentFailureRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/partners': {
+      id: '/partners'
+      path: '/partners'
+      fullPath: '/partners'
+      preLoaderRoute: typeof PartnersRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -469,6 +535,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LibraryTopicIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/usage': {
+      id: '/api/usage'
+      path: '/api/usage'
+      fullPath: '/api/usage'
+      preLoaderRoute: typeof ApiUsageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/tts-live': {
       id: '/api/tts-live'
       path: '/api/tts-live'
@@ -481,6 +554,13 @@ declare module '@tanstack/react-router' {
       path: '/api/tts'
       fullPath: '/api/tts'
       preLoaderRoute: typeof ApiTtsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/promo-validate': {
+      id: '/api/promo-validate'
+      path: '/api/promo-validate'
+      fullPath: '/api/promo-validate'
+      preLoaderRoute: typeof ApiPromoValidateRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/profile': {
@@ -542,6 +622,7 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   LoginRoute: LoginRoute,
+  PartnersRoute: PartnersRoute,
   PaymentFailureRoute: PaymentFailureRoute,
   PaymentSuccessRoute: PaymentSuccessRoute,
   PricingRoute: PricingRoute,
@@ -549,6 +630,7 @@ const rootRouteChildren: RootRouteChildren = {
   RegisterRoute: RegisterRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ServicesRoute: ServicesRoute,
+  TopupRoute: TopupRoute,
   VoiceRoute: VoiceRoute,
   ApiChatRoute: ApiChatRoute,
   ApiChatsRoute: ApiChatsRoute,
@@ -556,8 +638,10 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPaymentCallbackRoute: ApiPaymentCallbackRoute,
   ApiPaymentCreateRoute: ApiPaymentCreateRoute,
   ApiProfileRoute: ApiProfileRoute,
+  ApiPromoValidateRoute: ApiPromoValidateRoute,
   ApiTtsRoute: ApiTtsRoute,
   ApiTtsLiveRoute: ApiTtsLiveRoute,
+  ApiUsageRoute: ApiUsageRoute,
   LibraryTopicIdRoute: LibraryTopicIdRoute,
   LibraryIndexRoute: LibraryIndexRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,

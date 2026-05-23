@@ -3,6 +3,7 @@ import { useT } from "@/i18n";
 import { TOPICS } from "@/content/topics";
 import TopicCard from "@/components/TopicCard";
 import EmergencyBlock from "@/components/EmergencyBlock";
+import PartnersBanner from "@/components/PartnersBanner";
 import hero from "@/assets/hero-pilgrims.jpg";
 import logo from "@/assets/eshfaa.png";
 import { Sparkles, ShieldCheck, Heart, Stethoscope, Plane, Users } from "lucide-react";
@@ -88,6 +89,9 @@ function Index() {
           </div>
         </div>
       </section>
+
+      {/* Partners banner — no CTA on homepage */}
+      <PartnersBanner />
 
       {/* Services teaser */}
       <section className="mx-auto max-w-7xl px-6 pb-20">

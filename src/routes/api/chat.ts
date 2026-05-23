@@ -9,6 +9,11 @@ import { getAuth } from "@/lib/auth";
 import { drizzle } from "drizzle-orm/d1";
 import { eq, and, asc, desc, sql } from "drizzle-orm";
 import { userProfile, chatMessage, chatSession, userMemory } from "@/db/schema";
+import { assertWithinBudget, recordUsage, getUserTier, estimateTokens, isProfileComplete } from "@/lib/usage";
+import {
+  getAnonState, buildAnonCookie, getClientIP, checkAnonBudget,
+  recordAnonUsage, verifyTurnstile, type AnonState,
+} from "@/lib/anonymous-session";
 
 // ── Tier 2 + 3: Structured memory update ─────────────────────────────────────
 
@@ -315,7 +320,14 @@ export const Route = createFileRoute("/api/chat")({
   server: {
     handlers: {
       POST: async ({ request }: { request: Request }) => {
-        let body: { messages?: unknown; modelChoice?: string; voice?: boolean; sessionId?: string; locale?: string };
+        let body: {
+          messages?: unknown;
+          modelChoice?: string;
+          voice?: boolean;
+          sessionId?: string;
+          locale?: string;
+          turnstileToken?: string;
+        };
         try { body = (await request.json()) as typeof body; }
         catch { return new Response("Invalid JSON", { status: 400 }); }
 
@@ -327,12 +339,28 @@ export const Route = createFileRoute("/api/chat")({
 
         const google = createGoogleGenerativeAI({ apiKey: key });
 
+        // ── Lightweight session check ────────────────────────────────────────
+        // Just enough to know if the caller is anonymous so we can skip the
+        // classifier + force the cheap model. The full tier lookup (which also
+        // overrides the model for free users) happens in the auth block below.
+        let preIsLoggedIn = false;
+        try {
+          const env = getCfEnv();
+          const auth = getAuth(env.DB);
+          const preSession = await auth.api.getSession({ headers: request.headers });
+          preIsLoggedIn = !!preSession?.user?.id;
+        } catch { /* treat as anon */ }
+
         // ── Model selection ──────────────────────────────────────────────────
         let modelId: string;
 
         if (body.voice) {
           // Voice agent always uses the lite-preview model
           modelId = MODELS.voice;
+        } else if (!preIsLoggedIn) {
+          // Anonymous users always get the cheapest model — 5× cost cut on
+          // anon-only traffic, plus saves the classifier round-trip (~200ms).
+          modelId = MODELS.faq;
         } else if (body.modelChoice === "complex") {
           // User explicitly chose deep/clinical mode
           modelId = MODELS.complex;
@@ -361,6 +389,10 @@ export const Route = createFileRoute("/api/chat")({
         let aiMessages: CoreMessage[] | Awaited<ReturnType<typeof convertToModelMessages>>;
         let dbRef: ReturnType<typeof drizzle> | null = null;
         let userIdRef: string | null = null;
+        let userTier: Awaited<ReturnType<typeof getUserTier>> | null = null;
+        let anonStateRef: AnonState | null = null;
+        let anonIpRef = "";
+        let anonKvRef: KVNamespace | undefined;
         const sessionId = body.sessionId ?? null;
 
         try {
@@ -371,6 +403,51 @@ export const Route = createFileRoute("/api/chat")({
             const db = drizzle(env.DB);
             dbRef = db;
             userIdRef = authSession.user.id;
+            userTier = await getUserTier(db, authSession.user.id);
+
+            // Free-tier users get the cheap model even after auth resolves —
+            // protects margin since "free" can send 10 messages with no revenue.
+            // Paid tiers keep whatever model selection chose above.
+            if (userTier === "free" && !body.voice && body.modelChoice !== "complex") {
+              modelId = MODELS.faq;
+            }
+
+            // ── Profile completeness gate (verification fields required) ────
+            const profileOk = await isProfileComplete(db, authSession.user.id);
+            if (!profileOk) {
+              return new Response(
+                JSON.stringify({
+                  error: "profile_incomplete",
+                  message: "أكمل بياناتك (رقم الهوية، شركة التأمين، رقم البوليصة) للمتابعة",
+                  tier: userTier,
+                }),
+                { status: 403, headers: { "Content-Type": "application/json" } },
+              );
+            }
+
+            // ── Pre-flight budget check ────────────────────────────────────
+            // Estimate tokens from the latest user message + fixed overhead
+            // for system prompt, profile, memory and RAG context.
+            const lastUserText = ((messages as UIMessage[])
+              .filter(m => m.role === "user")
+              .at(-1)?.parts
+              ?.filter((p: { type: string }) => p.type === "text")
+              .map((p: { type: string; text?: string }) => p.text ?? "")
+              .join(" ") ?? "");
+            const estimate = estimateTokens(lastUserText);
+            const budget = await assertWithinBudget(db, authSession.user.id, userTier, { tokens: estimate });
+            if (!budget.ok) {
+              return new Response(
+                JSON.stringify({
+                  error: "budget_exceeded",
+                  reason: budget.reason,
+                  message: budget.message,
+                  usage: budget.usage,
+                  tier: userTier,
+                }),
+                { status: 429, headers: { "Content-Type": "application/json" } },
+              );
+            }
 
             // Health profile context
             const profileRow = await db.select().from(userProfile).where(eq(userProfile.userId, authSession.user.id)).get();
@@ -451,6 +528,55 @@ export const Route = createFileRoute("/api/chat")({
               aiMessages = await convertToModelMessages(messages as UIMessage[]);
             }
           } else {
+            // ── Anonymous flow ─────────────────────────────────────────────
+            anonIpRef = getClientIP(request);
+            anonKvRef = (env as unknown as { ANON_USAGE?: KVNamespace }).ANON_USAGE;
+            const anonState = getAnonState(request);
+            anonStateRef = anonState;
+
+            // Extract user text for token estimate
+            const lastUserText = ((messages as UIMessage[])
+              .filter((m) => m.role === "user")
+              .at(-1)?.parts
+              ?.filter((p: { type: string }) => p.type === "text")
+              .map((p: { type: string; text?: string }) => p.text ?? "")
+              .join(" ") ?? "");
+            const anonEstimate = estimateTokens(lastUserText);
+
+            // Turnstile gate on the very first anon message (if configured)
+            const turnstileSecret = process.env.TURNSTILE_SECRET;
+            if (turnstileSecret && anonState.messagesUsed === 0) {
+              const ok = await verifyTurnstile(body.turnstileToken, turnstileSecret, anonIpRef);
+              if (!ok) {
+                return new Response(
+                  JSON.stringify({
+                    error: "turnstile_required",
+                    message: "Please complete the human-verification challenge to continue.",
+                    tier: "anon",
+                  }),
+                  { status: 401, headers: { "Content-Type": "application/json" } },
+                );
+              }
+            }
+
+            const anonBudget = await checkAnonBudget(anonState, anonEstimate, anonIpRef, anonKvRef);
+            if (!anonBudget.ok) {
+              return new Response(
+                JSON.stringify({
+                  error: "budget_exceeded",
+                  reason: anonBudget.reason,
+                  message: anonBudget.message,
+                  tier: "anon",
+                  remaining: anonBudget.remaining,
+                }),
+                { status: 429, headers: { "Content-Type": "application/json" } },
+              );
+            }
+
+            // Pre-commit usage: bump in-memory state + KV before streaming so
+            // the response cookie reflects the new state without racing onFinish.
+            anonStateRef = await recordAnonUsage(anonState, anonEstimate, anonIpRef, anonKvRef);
+
             aiMessages = await convertToModelMessages(messages as UIMessage[]);
           }
         } catch {
@@ -508,9 +634,18 @@ export const Route = createFileRoute("/api/chat")({
             model,
             system: SYSTEM_PROMPT + profileContext + memoryContext + externalContext + localeOverride,
             messages: aiMessages,
-            async onFinish({ text }) {
-              if (!dbRef || !userIdRef) return;
+            async onFinish({ text, usage }) {
               try {
+                // Anonymous: state was already pre-committed before streaming.
+                if (anonStateRef) return;
+
+                if (!dbRef || !userIdRef) return;
+
+                // Compute actual token usage from Gemini's report.
+                const u = usage as { totalTokens?: number; inputTokens?: number; outputTokens?: number } | undefined;
+                const sumIO = (u?.inputTokens ?? 0) + (u?.outputTokens ?? 0);
+                const actualTokens = u?.totalTokens ?? (sumIO > 0 ? sumIO : estimateTokens(text));
+
                 const now = new Date();
                 if (sessionId) {
                   await dbRef.insert(chatMessage).values({
@@ -519,6 +654,12 @@ export const Route = createFileRoute("/api/chat")({
                   });
                   await dbRef.update(chatSession).set({ updatedAt: now }).where(eq(chatSession.id, sessionId));
                 }
+
+                // ── Record actual token usage from Gemini ────────────────────
+                if (actualTokens > 0) {
+                  void recordUsage(dbRef, userIdRef, { tokens: actualTokens });
+                }
+
                 // ── Server-side memory update (works for ALL chat interfaces) ──
                 const countRes = await dbRef
                   .select({ n: sql<number>`count(*)` })
@@ -536,12 +677,18 @@ export const Route = createFileRoute("/api/chat")({
           });
 
           const baseResponse = result.toUIMessageStreamResponse({ originalMessages: messages as UIMessage[] });
+          const respHeaders: Record<string, string> = {
+            ...Object.fromEntries(baseResponse.headers.entries()),
+            "X-Context-Source": contextSource,
+          };
+          if (anonStateRef) {
+            respHeaders["Set-Cookie"] = buildAnonCookie(anonStateRef);
+            // Tell the client how many guest messages remain (UI hint).
+            respHeaders["X-Anon-Remaining-Messages"] = String(Math.max(0, 3 - anonStateRef.messagesUsed));
+          }
           return new Response(baseResponse.body, {
             status: baseResponse.status,
-            headers: {
-              ...Object.fromEntries(baseResponse.headers.entries()),
-              "X-Context-Source": contextSource,
-            },
+            headers: respHeaders,
           });
         } catch (err) {
           console.error("Eshfaa chat error:", err);

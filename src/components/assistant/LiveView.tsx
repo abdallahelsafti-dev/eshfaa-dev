@@ -7,6 +7,7 @@ import ReactMarkdown from "react-markdown";
 import { toast } from "sonner";
 import { showAiError } from "@/lib/ai-error";
 import { useT } from "@/i18n";
+import UpgradePrompt from "@/components/UpgradePrompt";
 
 // ── Types & helpers ───────────────────────────────────────────────────────────
 
@@ -156,6 +157,7 @@ export default function LiveView() {
   // ── TTS ────────────────────────────────────────────────────────────────────
   const [autoSpeak, setAutoSpeak] = useState(true);
   const [speaking, setSpeaking] = useState(false);
+  const [budgetError, setBudgetError] = useState<{ reason: string; message: string; tier?: string } | null>(null);
   const lastSpokenIdRef = useRef<string | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const sourceNodeRef = useRef<AudioBufferSourceNode | null>(null);
@@ -186,6 +188,22 @@ export default function LiveView() {
         body: JSON.stringify({ text: clean, lang: bcp47 }),
       });
       if (!res.ok) {
+        // Budget / auth / profile errors → show inline upgrade prompt, do NOT restart listening
+        if (res.status === 429 || res.status === 401 || res.status === 403) {
+          try {
+            const data = await res.clone().json() as {
+              error?: string; reason?: string; message?: string; tier?: string;
+            };
+            if (data.error === "budget_exceeded" || data.error === "auth_required" || data.error === "profile_incomplete") {
+              setBudgetError({
+                reason: data.reason ?? data.error ?? "voice_unavailable",
+                message: data.message ?? "Voice unavailable.",
+                tier: data.tier,
+              });
+              return; // stop the loop
+            }
+          } catch { /* fall through */ }
+        }
         const errText = await res.text().catch(() => res.status.toString());
         toast.error(`TTS error ${res.status}: ${errText.slice(0, 120)}`);
         setTimeout(() => void startListeningRef.current(), 600);
@@ -362,6 +380,13 @@ export default function LiveView() {
   // ── Render ─────────────────────────────────────────────────────────────────
   return (
     <div className="relative flex flex-col h-full bg-background">
+
+      {/* Budget / voice-cap error shown via UpgradePrompt modal */}
+      <UpgradePrompt
+        open={!!budgetError}
+        onOpenChange={(open) => { if (!open) setBudgetError(null); }}
+        error={budgetError}
+      />
 
       {/* History dropdown */}
       {showHistory && isLoggedIn && (

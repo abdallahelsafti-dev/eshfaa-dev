@@ -131,3 +131,24 @@
 }
 @utility shadow-eshfaa { box-shadow: var(--shadow-soft); }
 @utility shadow-eshfaa-glow { box-shadow: var(--shadow-glow); }
+
+/* ── Partner logos infinite marquee ──────────────────────────────────────── */
+/* GPU-accelerated translate3d + margin-based spacing (not flex gap) so
+   translateX(-50%) is pixel-perfect aligned with the duplicated array — no
+   visible jump at the loop reset. Single direction (right→left) for all
+   locales — logo strips don't need to mirror per language. */
+@keyframes eshfaa-marquee {
+  0%   { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+.eshfaa-marquee {
+  animation: eshfaa-marquee 60s linear infinite;
+  animation-iteration-count: infinite;
+  will-change: transform;
+  /* Prevent iOS Safari from clipping the animation incorrectly */
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.eshfaa-marquee:hover {
+  animation-play-state: paused;
+}

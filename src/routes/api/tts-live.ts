@@ -1,5 +1,15 @@
 import "@tanstack/react-start";
 import { createFileRoute } from "@tanstack/react-router";
+import { drizzle } from "drizzle-orm/d1";
+import { getCfEnv } from "@/lib/cf-env";
+import { getAuth } from "@/lib/auth";
+import {
+  assertWithinBudget,
+  recordUsage,
+  getUserTier,
+  estimateVoiceSeconds,
+  isProfileComplete,
+} from "@/lib/usage";
 
 // ── ElevenLabs voice map (primary — most natural voices) ─────────────────────
 const ELEVENLABS_VOICES: Record<string, { voiceId: string; langCode: string }> = {
@@ -49,6 +59,59 @@ const handler = async ({ request }: { request: Request }) => {
   }
 
   const clean = text.slice(0, 2500);
+  const estimatedSeconds = estimateVoiceSeconds(clean);
+
+  // ── Auth + voice budget gate ─────────────────────────────────────────────
+  let userId: string | null = null;
+  let db: ReturnType<typeof drizzle> | null = null;
+  try {
+    const env = getCfEnv();
+    const auth = getAuth(env.DB);
+    const authSession = await auth.api.getSession({ headers: request.headers });
+    if (!authSession?.user?.id) {
+      return new Response(
+        JSON.stringify({
+          error: "auth_required",
+          message: "Voice chat requires sign-in.",
+        }),
+        { status: 401, headers: { "Content-Type": "application/json" } },
+      );
+    }
+    userId = authSession.user.id;
+    db = drizzle(env.DB);
+
+    const profileOk = await isProfileComplete(db, userId);
+    if (!profileOk) {
+      return new Response(
+        JSON.stringify({
+          error: "profile_incomplete",
+          message: "أكمل بياناتك (رقم الهوية، شركة التأمين، رقم البوليصة) للمتابعة",
+        }),
+        { status: 403, headers: { "Content-Type": "application/json" } },
+      );
+    }
+
+    const tier = await getUserTier(db, userId);
+    const budget = await assertWithinBudget(db, userId, tier, { voiceSeconds: estimatedSeconds });
+    if (!budget.ok) {
+      return new Response(
+        JSON.stringify({
+          error: "budget_exceeded",
+          reason: budget.reason,
+          message: budget.message,
+          usage: budget.usage,
+          tier,
+        }),
+        { status: 429, headers: { "Content-Type": "application/json" } },
+      );
+    }
+  } catch (e) {
+    console.error("[TTS-Live] Auth/budget check failed:", e);
+    return new Response(
+      JSON.stringify({ error: "auth_failed", message: "Could not verify session." }),
+      { status: 401, headers: { "Content-Type": "application/json" } },
+    );
+  }
 
   // ── 1. Try ElevenLabs (primary) ───────────────────────────────────────────
   if (elevenKey) {
@@ -81,6 +144,7 @@ const handler = async ({ request }: { request: Request }) => {
       if (elRes.ok) {
         const buffer = await elRes.arrayBuffer();
         const audioContent = arrayBufferToBase64(buffer);
+        if (db && userId) void recordUsage(db, userId, { voiceSeconds: estimatedSeconds });
         return new Response(JSON.stringify({ audioContent, provider: "elevenlabs" }), {
           headers: { "Content-Type": "application/json" },
         });
@@ -128,6 +192,7 @@ const handler = async ({ request }: { request: Request }) => {
   }
 
   const { audioContent } = (await gRes.json()) as { audioContent: string };
+  if (db && userId) void recordUsage(db, userId, { voiceSeconds: estimatedSeconds });
   return new Response(JSON.stringify({ audioContent, provider: "google" }), {
     headers: { "Content-Type": "application/json" },
   });

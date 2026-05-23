@@ -1,10 +1,13 @@
 import "@tanstack/react-start";
 import { createFileRoute } from "@tanstack/react-router";
 import { drizzle } from "drizzle-orm/d1";
-import { eq } from "drizzle-orm";
+import { eq, and, ne } from "drizzle-orm";
 import { userProfile } from "@/db/schema";
 import { getCfEnv } from "@/lib/cf-env";
 import { getAuth } from "@/lib/auth";
+
+/** Saudi national ID / Iqama: 10 digits, first digit must be 1 or 2. */
+const SAUDI_ID_REGEX = /^[12]\d{9}$/;
 
 export const Route = createFileRoute("/api/profile")({
   server: {
@@ -23,6 +26,47 @@ export const Route = createFileRoute("/api/profile")({
         const db = drizzle(env.DB);
         const userId = session.user.id;
         const now = new Date();
+
+        // ── Verification fields (normalize empty strings → null) ─────────────
+        const nationalId = (body.nationalId as string | undefined)?.trim() || null;
+        const insuranceCompany = (body.insuranceCompany as string | undefined)?.trim() || null;
+        const insurancePolicyNumber = (body.insurancePolicyNumber as string | undefined)?.trim() || null;
+
+        // ── Validate national ID format (Saudi: 10 digits, starts 1 or 2) ────
+        if (nationalId && !SAUDI_ID_REGEX.test(nationalId)) {
+          return new Response(
+            JSON.stringify({ error: "invalid_national_id", message: "رقم الهوية يجب أن يكون 10 أرقام ويبدأ بـ 1 أو 2" }),
+            { status: 400, headers: { "Content-Type": "application/json" } },
+          );
+        }
+
+        // ── Uniqueness: nationalId + policyNumber can't be reused by another user ─
+        if (nationalId) {
+          const conflict = await db
+            .select({ id: userProfile.id })
+            .from(userProfile)
+            .where(and(eq(userProfile.nationalId, nationalId), ne(userProfile.userId, userId)))
+            .get();
+          if (conflict) {
+            return new Response(
+              JSON.stringify({ error: "national_id_taken", message: "رقم الهوية مسجّل مسبقاً بحساب آخر" }),
+              { status: 409, headers: { "Content-Type": "application/json" } },
+            );
+          }
+        }
+        if (insurancePolicyNumber) {
+          const conflict = await db
+            .select({ id: userProfile.id })
+            .from(userProfile)
+            .where(and(eq(userProfile.insurancePolicyNumber, insurancePolicyNumber), ne(userProfile.userId, userId)))
+            .get();
+          if (conflict) {
+            return new Response(
+              JSON.stringify({ error: "policy_taken", message: "رقم البوليصة مسجّل مسبقاً بحساب آخر" }),
+              { status: 409, headers: { "Content-Type": "application/json" } },
+            );
+          }
+        }
 
         const existing = await db
           .select({ id: userProfile.id })
@@ -45,6 +89,9 @@ export const Route = createFileRoute("/api/profile")({
           medications: (body.medications as string) ?? null,
           allergies: (body.allergies as string) ?? null,
           healthInsurance: (body.healthInsurance as string) ?? null,
+          nationalId,
+          insuranceCompany,
+          insurancePolicyNumber,
           updatedAt: now,
         };
 

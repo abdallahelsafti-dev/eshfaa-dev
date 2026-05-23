@@ -7,7 +7,7 @@ import { MessageCircle, Mail, Phone, AlertTriangle } from "lucide-react";
 export const Route = createFileRoute("/contact")({
   head: () => ({ meta: [
     { title: "Contact · Eshfaa" },
-    { name: "description", content: "Reach the Eshfaa medical concierge team — WhatsApp, phone, and email, 24/7 in 6 languages." },
+    { name: "description", content: "Reach the Eshfaa medical concierge team — WhatsApp, phone, and email, 24/7 in 8 languages." },
   ]}),
   component: ContactPage,
 });

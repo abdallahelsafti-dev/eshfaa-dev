@@ -75,8 +75,43 @@ export const userProfile = sqliteTable("user_profile", {
   medications: text("medications"),              // free text
   allergies: text("allergies"),                  // free text
   healthInsurance: text("healthInsurance"),      // "none" | "national" | "private" | "travel" | "company"
+  // ── Verification (mandatory before chat / promo redemption) ───────────────
+  /** Saudi national/iqama ID — 10 digits, starts with 1 or 2. Unique system-wide. */
+  nationalId: text("nationalId"),
+  /** Insurance company name (free text, e.g. "بوبا العربية"). */
+  insuranceCompany: text("insuranceCompany"),
+  /** Insurance policy number — unique system-wide (no policy sharing). */
+  insurancePolicyNumber: text("insurancePolicyNumber"),
   createdAt: integer("createdAt", { mode: "timestamp" }).notNull(),
   updatedAt: integer("updatedAt", { mode: "timestamp" }).notNull(),
+});
+
+// ── Promo codes (one-time discount on first subscription) ─────────────────────
+
+export const promoCode = sqliteTable("promo_codes", {
+  id: text("id").primaryKey(),
+  /** Public-facing code string (e.g., "HAJJ50"). Unique. */
+  code: text("code").notNull().unique(),
+  /** 10 = 10% off, 50 = 50% off, 100 = free. */
+  discountPercent: integer("discountPercent").notNull(),
+  /** Total redemptions allowed across all users. Defaults to 10. */
+  maxRedemptions: integer("maxRedemptions").notNull().default(10),
+  /** Current redemption count (incremented on successful payment). */
+  redemptions: integer("redemptions").notNull().default(0),
+  /** Soft-disable a code without deleting redemption history. */
+  active: integer("active", { mode: "boolean" }).notNull().default(true),
+  createdAt: integer("createdAt", { mode: "timestamp" }).notNull(),
+});
+
+export const promoRedemption = sqliteTable("promo_redemptions", {
+  id: text("id").primaryKey(),
+  /** UNIQUE — each user can redeem at most one promo code, ever. */
+  userId: text("userId").notNull().unique().references(() => user.id, { onDelete: "cascade" }),
+  promoCodeId: text("promoCodeId").notNull().references(() => promoCode.id),
+  subscriptionId: text("subscriptionId").notNull().references(() => subscription.id),
+  /** Discount percent captured at redemption time (in case code value changes later). */
+  discountPercent: integer("discountPercent").notNull(),
+  redeemedAt: integer("redeemedAt", { mode: "timestamp" }).notNull(),
 });
 
 // ── Chat sessions & messages ──────────────────────────────────────────────────
@@ -105,12 +140,41 @@ export const chatMessage = sqliteTable("chat_messages", {
 export const subscription = sqliteTable("subscriptions", {
   id: text("id").primaryKey(),
   userId: text("userId").notNull().references(() => user.id, { onDelete: "cascade" }),
-  plan: text("plan").notNull(),            // "monthly" | "lifetime"
+  plan: text("plan").notNull(),            // "monthly" | "annual" | "lifetime" | "topup_*"
   status: text("status").notNull().default("pending"), // "pending" | "paid" | "failed"
   amountCents: integer("amountCents").notNull(),
   paymobOrderId: text("paymobOrderId"),
   paymobTransactionId: text("paymobTransactionId"),
+  /** Promo code applied at checkout — recorded as a redemption on successful payment. */
+  promoCodeId: text("promoCodeId"),
   expiresAt: integer("expiresAt", { mode: "timestamp" }),
+  createdAt: integer("createdAt", { mode: "timestamp" }).notNull(),
+  updatedAt: integer("updatedAt", { mode: "timestamp" }).notNull(),
+});
+
+// ── Usage counters (per user, per calendar month) ─────────────────────────────
+
+export const usageCounter = sqliteTable("usage_counters", {
+  id: text("id").primaryKey(),
+  userId: text("userId")
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" }),
+  /** YYYYMM e.g. "202605" — calendar month key */
+  period: text("period").notNull(),
+  /** YYYYMMDD e.g. "20260523" — daily rolling counter (resets each day) */
+  dayKey: text("dayKey").notNull(),
+  /** Total tokens consumed (input + output) for this period */
+  tokenCount: integer("tokenCount").notNull().default(0),
+  /** Tokens consumed today (reset when dayKey changes) */
+  tokenCountToday: integer("tokenCountToday").notNull().default(0),
+  /** Total voice seconds consumed for this period */
+  voiceSeconds: integer("voiceSeconds").notNull().default(0),
+  /** Voice seconds consumed today */
+  voiceSecondsToday: integer("voiceSecondsToday").notNull().default(0),
+  /** Extra tokens granted by topups this period */
+  topupTokens: integer("topupTokens").notNull().default(0),
+  /** Extra voice seconds granted by topups this period */
+  topupVoiceSeconds: integer("topupVoiceSeconds").notNull().default(0),
   createdAt: integer("createdAt", { mode: "timestamp" }).notNull(),
   updatedAt: integer("updatedAt", { mode: "timestamp" }).notNull(),
 });
