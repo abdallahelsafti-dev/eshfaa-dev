@@ -1,13 +1,13 @@
 import type { UIDict } from "./types";
 
 export const en: UIDict = {
-  brand: { name: "Eshfaa", tagline: "Your Healthcare Companion" },
+  brand: { name: "Eshfaa", tagline: "Smart Medical Companion · SMC" },
   nav: { home: "Home", library: "Health Library", assistant: "AI Assistant", voice: "Voice", services: "Services", about: "About", contact: "Contact", profile: "My Profile", partners: "Partners" },
   cta: { askAssistant: "Ask the AI Assistant", whatsapp: "WhatsApp Eshfaa", callEmergency: "Emergency", explore: "Explore the library", readMore: "Read more", downloadPdf: "Download PDF" },
   home: {
-    heroEyebrow: "Eshfaa · Premium Healthcare Concierge for Pilgrims",
-    heroTitle: "Your trusted healthcare companion for a safe Hajj journey",
-    heroSubtitle: "A multilingual medical platform — calm guidance, evidence-based education, and an AI assistant that walks every step of Hajj and Umrah with you.",
+    heroEyebrow: "Discover the Smart Medical Companion for Hajj & Umrah pilgrims",
+    heroTitle: "Eshfaa · Smart Medical Companion",
+    heroSubtitle: "Eshfaa … your medical companion on the Hajj and Umrah journey",
     trustLine: "Built on Saudi MoH · WHO · CDC · Mass Gathering Medicine standards",
     topicsTitle: "Health Education Library",
     topicsSubtitle: "Ten illustrated guides covering the most important topics for every pilgrim.",
@@ -43,7 +43,7 @@ export const en: UIDict = {
       { title: "Elderly companion care", desc: "Trained nurses and companions to support elderly pilgrims through the rites." },
       { title: "Travel medicine & vaccines", desc: "Pre-departure consultations, prescriptions, and a full readiness plan." },
       { title: "Field emergency medicine", desc: "Rapid-response team and advanced first aid at pilgrimage sites." },
-      { title: "Telemedicine in 8 languages", desc: "Reach Eshfaa physicians via video and WhatsApp anytime." },
+      { title: "Telemedicine in 8 languages", desc: "Reach Eshfaa physicians through the Eshfaa app — voice, video, and WhatsApp — plus the Eshfaa AI assistant in 8 different languages." },
     ],
   },
   about: {

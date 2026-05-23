@@ -295,7 +295,7 @@ function PricingPage() {
                     value={promoInput}
                     onChange={e => setPromoInput(e.target.value.toUpperCase())}
                     onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); void applyPromoCode(); } }}
-                    placeholder="HAJJ50"
+                    placeholder="XXXX-XXXX"
                     disabled={promoLoading}
                     className="flex-1 rounded-xl border border-border bg-background px-3 py-2 text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-primary/30"
                     dir="ltr"

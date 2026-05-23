@@ -1,13 +1,13 @@
 import type { UIDict } from "./types";
 
 export const id: UIDict = {
-  brand: { name: "Eshfaa", tagline: "Pendamping Kesehatan Anda" },
+  brand: { name: "Eshfaa", tagline: "Pendamping Medis Cerdas" },
   nav: { home: "Beranda", library: "Pustaka Kesehatan", assistant: "Asisten AI", voice: "Suara", services: "Layanan", about: "Tentang", contact: "Kontak", profile: "Profil Saya", partners: "Mitra" },
   cta: { askAssistant: "Tanya Asisten AI", whatsapp: "WhatsApp Eshfaa", callEmergency: "Darurat", explore: "Jelajahi pustaka", readMore: "Baca lainnya", downloadPdf: "Unduh PDF" },
   home: {
-    heroEyebrow: "Eshfaa · Layanan Kesehatan Premium untuk Jamaah",
-    heroTitle: "Pendamping kesehatan tepercaya untuk Haji yang aman",
-    heroSubtitle: "Platform medis multibahasa — edukasi berbasis bukti dan asisten AI yang menemani setiap langkah Haji dan Umrah.",
+    heroEyebrow: "Temukan Pendamping Medis Cerdas untuk Haji & Umrah",
+    heroTitle: "Eshfaa · Pendamping Medis Cerdas",
+    heroSubtitle: "Eshfaa … pendamping medis Anda dalam perjalanan Haji dan Umrah",
     trustLine: "Berdasarkan standar Kemenkes Saudi · WHO · CDC",
     topicsTitle: "Pustaka Edukasi Kesehatan",
     topicsSubtitle: "Sepuluh panduan bergambar untuk topik terpenting bagi setiap jamaah.",
@@ -43,7 +43,7 @@ export const id: UIDict = {
       { title: "Pendamping lansia", desc: "Perawat terlatih untuk mendampingi jamaah lansia." },
       { title: "Kedokteran perjalanan", desc: "Konsultasi pra-keberangkatan dan persiapan menyeluruh." },
       { title: "Kedokteran darurat lapangan", desc: "Tim respons cepat di lokasi ibadah." },
-      { title: "Telemedicine 8 bahasa", desc: "Hubungi dokter Eshfaa kapan saja." },
+      { title: "Telemedicine 8 bahasa", desc: "Hubungi dokter Eshfaa melalui aplikasi Eshfaa — suara, video, dan WhatsApp — serta asisten AI Eshfaa dalam 8 bahasa berbeda." },
     ],
   },
   about: {

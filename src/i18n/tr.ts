@@ -1,13 +1,13 @@
 import type { UIDict } from "./types";
 
 export const tr: UIDict = {
-  brand: { name: "Eshfaa", tagline: "Sağlık Yol Arkadaşınız" },
+  brand: { name: "Eshfaa", tagline: "Akıllı Tıbbi Yoldaş" },
   nav: { home: "Ana Sayfa", library: "Sağlık Kütüphanesi", assistant: "AI Asistan", voice: "Sesli", services: "Hizmetler", about: "Hakkımızda", contact: "İletişim", profile: "Profilim", partners: "Ortaklar" },
   cta: { askAssistant: "AI Asistana Sor", whatsapp: "WhatsApp", callEmergency: "Acil Durum", explore: "Kütüphaneyi keşfet", readMore: "Devamı", downloadPdf: "PDF indir" },
   home: {
-    heroEyebrow: "Eshfaa · Hacılar için Premium Sağlık Hizmeti",
-    heroTitle: "Güvenli bir Hac yolculuğu için sağlık yol arkadaşınız",
-    heroSubtitle: "Çok dilli tıbbi platform — sakin rehberlik, kanıta dayalı eğitim ve her adımda yanınızda olan bir AI asistan.",
+    heroEyebrow: "Hac ve Umre için Akıllı Tıbbi Yoldaşı Keşfedin",
+    heroTitle: "Eshfaa · Akıllı Tıbbi Yoldaş",
+    heroSubtitle: "Eshfaa … Hac ve Umre yolculuğunda tıbbi yoldaşınız",
     trustLine: "Suudi Sağlık Bakanlığı · WHO · CDC standartlarına göre",
     topicsTitle: "Sağlık Eğitim Kütüphanesi",
     topicsSubtitle: "Her hacı için en önemli konularda on resimli rehber.",
@@ -43,7 +43,7 @@ export const tr: UIDict = {
       { title: "Yaşlı refakatçi hizmeti", desc: "İbadet sırasında destek olan eğitimli hemşireler." },
       { title: "Seyahat tıbbı ve aşılar", desc: "Yola çıkmadan önce danışmanlık ve hazırlık." },
       { title: "Saha acil tıbbı", desc: "Hac noktalarında hızlı müdahale ekibi." },
-      { title: "8 dilde telemedicine", desc: "Eshfaa hekimlerine her zaman ulaşın." },
+      { title: "8 dilde telemedicine", desc: "Eshfaa hekimlerine Eshfaa uygulamasından — ses, video ve WhatsApp ile — ulaşın; ayrıca 8 farklı dilde Eshfaa AI asistanıyla sohbet edin." },
     ],
   },
   about: {

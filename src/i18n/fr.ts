@@ -1,13 +1,13 @@
 import type { UIDict } from "./types";
 
 export const fr: UIDict = {
-  brand: { name: "Eshfaa", tagline: "Votre compagnon santé pour le pèlerinage" },
+  brand: { name: "Eshfaa", tagline: "Compagnon Médical Intelligent" },
   nav: { home: "Accueil", library: "Bibliothèque santé", assistant: "Assistant IA", voice: "Voix", services: "Services", about: "À propos", contact: "Contact", profile: "Mon profil", partners: "Partenaires" },
   cta: { askAssistant: "Demander à l'assistant IA", whatsapp: "WhatsApp Eshfaa", callEmergency: "Urgence", explore: "Explorer la bibliothèque", readMore: "Lire plus", downloadPdf: "Télécharger PDF" },
   home: {
-    heroEyebrow: "Eshfaa · Service de santé premium pour pèlerins",
-    heroTitle: "Votre compagnon santé de confiance pour un Hajj en toute sécurité",
-    heroSubtitle: "Une plateforme médicale multilingue — guidance apaisante, éducation fondée sur des preuves, et un assistant IA qui vous accompagne à chaque étape du Hajj et de l'Omra.",
+    heroEyebrow: "Découvrez le Compagnon Médical Intelligent pour les pèlerins",
+    heroTitle: "Eshfaa · Compagnon Médical Intelligent",
+    heroSubtitle: "Eshfaa … votre compagnon médical pour le Hajj et l'Omra",
     trustLine: "Basé sur les normes du MoH Saoudien · OMS · CDC · Médecine des rassemblements de masse",
     topicsTitle: "Bibliothèque d'éducation sanitaire",
     topicsSubtitle: "Dix guides illustrés couvrant les sujets les plus importants pour chaque pèlerin.",
@@ -43,7 +43,7 @@ export const fr: UIDict = {
       { title: "Accompagnement des personnes âgées", desc: "Infirmiers et accompagnateurs formés pour soutenir les pèlerins âgés lors des rites." },
       { title: "Médecine du voyage & vaccins", desc: "Consultations pré-départ, prescriptions préventives et plan de préparation complet." },
       { title: "Médecine d'urgence de terrain", desc: "Équipe d'intervention rapide et premiers secours avancés sur les sites du pèlerinage." },
-      { title: "Télémédecine en 8 langues", desc: "Contactez les médecins Eshfaa par vidéo et WhatsApp à tout moment." },
+      { title: "Télémédecine en 8 langues", desc: "Contactez les médecins Eshfaa via l'application Eshfaa — voix, vidéo et WhatsApp — ainsi que l'assistant IA Eshfaa en 8 langues différentes." },
     ],
   },
   about: {
